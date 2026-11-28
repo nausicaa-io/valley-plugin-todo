@@ -182,7 +182,7 @@ export const TodoMenu = ({
   disabled = false
 }: TodoMenuOptions): ReactElement => todo.source ? (
   // A listed item wears its plugin's icon where a task has its ⋯ button.
-  <span className="todo-flag-mark" title={uiText('todo.sources.from', { p0: todo.source.name })} aria-label={uiText('todo.sources.from', { p0: todo.source.name })}><SourceGlyph icon={todo.source.icon} /></span>
+  <span className="todo-flag-mark todo-source-mark" title={uiText('todo.sources.from', { p0: todo.source.name })} aria-label={uiText('todo.sources.from', { p0: todo.source.name })}><SourceGlyph icon={todo.source.icon} /></span>
 ) : (
   <div className="todo-menu-wrap">
     <button

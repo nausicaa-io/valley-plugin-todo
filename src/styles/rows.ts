@@ -212,6 +212,9 @@ export const rowsCss = `/* ── Rows ─────────────�
   cursor: default;
 }
 
+/* A listed plugin item's icon reads as text, not as a flag. */
+.todo-flag-mark.todo-source-mark { color: var(--text-color); }
+
 /* priority symbol inline before title text */
 .todo-priority-inline {
   font-weight: 700;

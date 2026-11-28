@@ -326,7 +326,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
       <td className="todo-table-actions">
         {/* Empty on purpose (14 Nov): no ⋯ button (the row's actions are on its right-click menu) and no flag; a flag shows only in the Flagged column.
             A listed item (28 Nov) shows its plugin's icon here instead. */}
-        {todo.source && <span className="todo-flag-mark" title={uiText('todo.sources.from', { p0: todo.source.name })} aria-label={uiText('todo.sources.from', { p0: todo.source.name })}><SourceGlyph icon={todo.source.icon} /></span>}
+        {todo.source && <span className="todo-flag-mark todo-source-mark" title={uiText('todo.sources.from', { p0: todo.source.name })} aria-label={uiText('todo.sources.from', { p0: todo.source.name })}><SourceGlyph icon={todo.source.icon} /></span>}
       </td>
     </tr>
   )
