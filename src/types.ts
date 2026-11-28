@@ -41,4 +41,6 @@ export interface TodoItemSourceRef {
   icon?: { viewBox: string; path: string }
   /** The provider can set the done state of this item. */
   completable: boolean
+  /** The time the provider can write for this item (`todo.itemSource` 1.1.0); absent, its time is fixed. */
+  schedule?: 'date' | 'datetime' | 'range'
 }

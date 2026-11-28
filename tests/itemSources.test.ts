@@ -13,11 +13,12 @@ import {
   isContributedId,
   openContributed,
   setContributedCompleted,
+  setContributedSchedule,
   setSourceHidden,
   startItemSources,
   toContributedTodo
 } from '../src/integrations/itemSources'
-import { TODO_ITEM_SOURCE_REVISION_V1, TODO_ITEM_SOURCE_V1, type TodoItemSource, type TodoSourceItem } from '../src/integrations/todoItemSourceContract'
+import { TODO_ITEM_SOURCE_REVISION_V1, TODO_ITEM_SOURCE_V1, type TodoItemSource, type TodoSourceItem, type TodoSourcePatch } from '../src/integrations/todoItemSourceContract'
 import { rawAppend, rawDelete, callUpdateResult } from '../src/data/client'
 import { appendTodo, deleteTodo, setTodoStatus, updateTodo } from '../src/data/undo'
 
@@ -26,15 +27,26 @@ const ref = { owner: 'quiz', providerId: 'p1', name: 'Cortex' }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 60))
 
 function fakeSource(items: TodoSourceItem[]) {
-  const calls: { update: Array<[string, boolean]>; open: string[] } = { update: [], open: [] }
+  const calls: { update: Array<[string, boolean]>; schedule: Array<[string, TodoSourcePatch]>; open: string[] } = { update: [], schedule: [], open: [] }
   const source: TodoItemSource = {
     integration: { name: 'Cortex', icon: { viewBox: '0 0 24 24', path: 'M0 0h24v24H0z' }, localized: { de: { name: 'Cortex DE' } } },
     list: async () => ({ items, revision: '1' }),
-    update: async (id, { completed }) => {
-      calls.update.push([id, completed])
+    update: async (id, patch) => {
       const item = items.find((entry) => entry.id === id)
+      if (patch.date !== undefined) {
+        calls.schedule.push([id, patch])
+        // Like a Date column: a day only.
+        if (!item || (item.schedule === 'date' && (patch.startTime || patch.endDate))) return false
+        const { endDate: _e, startTime: _s, endTime: _t, ...rest } = item
+        Object.assign(item, { ...rest, ...patch })
+        if (!patch.endDate) delete item.endDate
+        if (!patch.startTime) delete item.startTime
+        if (!patch.endTime) delete item.endTime
+        return true
+      }
+      calls.update.push([id, patch.completed!])
       if (!item) return false
-      item.completed = completed
+      item.completed = patch.completed
       return true
     },
     open: async (id) => { calls.open.push(id); return items.some((entry) => entry.id === id) }
@@ -128,6 +140,71 @@ describe('todo.itemSource consumer', () => {
       expect(await setTodoStatus(todo.id, 'completed')).toBe(false)
       expect(await mock.api.data.dataset('todo.tasks').query({})).toMatchObject({ rows: [] })
     } finally {
+      disposeRuntime()
+    }
+  })
+})
+
+describe('moving a listed item (todo.itemSource 1.1.0)', () => {
+  it('keeps `schedule` only from a provider that can update', () => {
+    expect(toContributedTodo({ id: 'a', title: 'x', date: '2026-12-01', schedule: 'range' }, ref, true)?.source?.schedule).toBe('range')
+    expect(toContributedTodo({ id: 'a', title: 'x', date: '2026-12-01', schedule: 'range' }, ref, false)?.source?.schedule).toBeUndefined()
+    expect(toContributedTodo({ id: 'a', title: 'x', date: '2026-12-01', schedule: 'week' as never }, ref, true)?.source?.schedule).toBeUndefined()
+  })
+
+  it('routes Calendar moves to the provider, shows them at once and reverts a refusal; Open in To-Do reveals the row', async () => {
+    const mock = createMockValleyApi({ manifest })
+    const disposeRuntime = initRuntime(mock.api)
+    const items: TodoSourceItem[] = [
+      { id: 'd1', title: 'Kolloquium · Week 1', date: '2026-12-01', completed: false, schedule: 'date' },
+      { id: 'r1', title: 'Schnellübung · Week 2', date: '2026-12-08', startTime: '09:00', endDate: '2026-12-10', endTime: '12:00', schedule: 'range' },
+      { id: 'f1', title: 'Fixed', date: '2026-12-09' }
+    ]
+    const { source, calls } = fakeSource(items)
+    const offSource = mock.api.interop.services.provide(TODO_ITEM_SOURCE_V1, source)
+    const stop = startItemSources()
+    const offCalendar = registerCalendarSource()
+    try {
+      await settle()
+      const calendar = mock.api.interop.services.providers(CALENDAR_ITEM_SOURCE_V2)[0]
+      const listed = await calendar.invoke('list', [{ startDate: '2026-12-01', endDate: '2026-12-31', limit: 256 }])
+      const page = listed.ok ? listed.value as CalendarItemSourcePage : null
+      expect(page?.items.map((item) => [item.id, item.readOnly])).toEqual([['ext:todo:d1', false], ['ext:todo:r1', false], ['ext:todo:f1', true]])
+
+      // A span dragged two days on: both ends move.
+      expect(await calendar.invoke('update', ['ext:todo:r1', { date: '2026-12-10', endDate: '2026-12-12', startTime: '09:00', endTime: '12:00' }])).toMatchObject({ ok: true, value: true })
+      expect(calls.schedule.at(-1)).toEqual(['r1', { date: '2026-12-10', endDate: '2026-12-12', startTime: '09:00', endTime: '12:00' }])
+      expect(findContributed('ext:todo:r1')).toMatchObject({ dueDate: '2026-12-10', endDate: '2026-12-12', startTime: '09:00', endTime: '12:00' })
+      await settle()
+      expect(findContributed('ext:todo:r1')).toMatchObject({ dueDate: '2026-12-10', endDate: '2026-12-12' })
+
+      // A Date column refuses a time: the row goes back.
+      expect(await calendar.invoke('update', ['ext:todo:d1', { date: '2026-12-02', startTime: '10:00', endTime: '11:00' }])).toMatchObject({ ok: true, value: false })
+      expect(findContributed('ext:todo:d1')).toMatchObject({ dueDate: '2026-12-01' })
+      expect(findContributed('ext:todo:d1')?.startTime).toBeUndefined()
+      expect(await setContributedSchedule('ext:todo:d1', { date: '2026-12-03' })).toBe(true)
+      expect(findContributed('ext:todo:d1')?.dueDate).toBe('2026-12-03')
+      // No `schedule`: the time is fixed.
+      expect(await setContributedSchedule('ext:todo:f1', { date: '2026-12-03' })).toBe(false)
+      expect(await calendar.invoke('update', ['ext:todo:r1', { date: '2026-12-10', title: 'x' }])).toMatchObject({ ok: true, value: false })
+
+      // "Open in To-Do" shows the row in To-Do; "Open in Cortex" opens the provider.
+      expect(await calendar.invoke('open', ['ext:todo:r1'])).toMatchObject({ ok: true })
+      expect(mock.api.workspace.revealOwnPanel).toHaveBeenCalledWith('left_sidebar')
+      const { revealRequestStore } = await import('../src/runtime')
+      expect(revealRequestStore().get()).toMatchObject({ todoId: 'ext:todo:r1', mode: 'focus' })
+      const { getView } = await import('../src/state/viewStore')
+      expect(getView()).toEqual({ kind: 'sources', owners: ['todo'] })
+      expect(calls.open).toEqual([])
+      const actions = await calendar.invoke('actions', ['ext:todo:r1'])
+      expect(actions.ok && (actions.value as Array<{ id: string; icon?: string }>)[0]).toMatchObject({ id: 'open-source', icon: expect.stringMatching(/^data:image\/svg\+xml/) })
+      expect(await calendar.invoke('runAction', ['ext:todo:r1', 'open-source'])).toMatchObject({ ok: true, value: true })
+      expect(await calendar.invoke('runAction', ['ext:todo:r1', 'edit'])).toMatchObject({ ok: true, value: true })
+      expect(calls.open).toEqual(['r1', 'r1'])
+    } finally {
+      offCalendar()
+      stop()
+      offSource()
       disposeRuntime()
     }
   })

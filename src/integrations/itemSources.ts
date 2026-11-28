@@ -7,7 +7,9 @@ import {
   type TodoSourceIcon,
   type TodoSourceIntegration,
   type TodoSourceItem,
-  type TodoSourcePage
+  type TodoSourcePage,
+  type TodoSourcePatch,
+  type TodoSourceSchedule
 } from './todoItemSourceContract'
 
 /**
@@ -118,7 +120,9 @@ export function localizedIntegration(integration: TodoSourceIntegration | undefi
 }
 
 /** A provider's item as a task row, or null when it is not a valid dated item. */
-export function toContributedTodo(item: TodoSourceItem, ref: Omit<TodoItemSourceRef, 'itemId' | 'completable' | 'icon'> & { icon?: TodoSourceIcon }, completable: boolean): TodoRecord | null {
+const SCHEDULES: readonly TodoSourceSchedule[] = ['date', 'datetime', 'range']
+
+export function toContributedTodo(item: TodoSourceItem, ref: Omit<TodoItemSourceRef, 'itemId' | 'completable' | 'icon' | 'schedule'> & { icon?: TodoSourceIcon }, completable: boolean): TodoRecord | null {
   const title = item.title.trim()
   if (!item.id || !title || !DATE.test(item.date)) return null
   const startTime = item.startTime && TIME.test(item.startTime) ? item.startTime : undefined
@@ -148,7 +152,9 @@ export function toContributedTodo(item: TodoSourceItem, ref: Omit<TodoItemSource
       itemId: item.id,
       name: ref.name,
       ...(icon ? { icon } : {}),
-      completable: completable && item.completed !== undefined && item.readOnly !== true
+      completable: completable && item.completed !== undefined && item.readOnly !== true,
+      // Only a provider with `update` can move an item.
+      ...(completable && item.schedule && SCHEDULES.includes(item.schedule) ? { schedule: item.schedule } : {})
     }
   }
 }
@@ -208,6 +214,38 @@ export async function setContributedCompleted(id: string, completed: boolean): P
   const { status: _status, ...rest } = todo
   swap({ ...rest, completed, ...(completed ? { status: 'completed' as const } : {}) })
   const result = await provider.invoke('update', [todo.source.itemId, { completed }]).catch(() => null)
+  const ok = !!result?.ok && result.value === true
+  if (!ok) swap(todo)
+  scheduleRefresh()
+  return ok
+}
+
+/** A listed item's new time, in To-Do's fields. */
+export type ContributedSchedule = { date: string; endDate?: string; startTime?: string; endTime?: string }
+
+/**
+ * Moves or resizes a listed item through its provider (`todo.itemSource` 1.1.0),
+ * from Calendar's week grid: the row and Calendar show the new time at once and
+ * go back when the provider refuses it, for instance a time on a date-only item.
+ */
+export async function setContributedSchedule(id: string, next: ContributedSchedule): Promise<boolean> {
+  const todo = findContributed(id)
+  const provider = todo ? providerOf(todo) : undefined
+  if (!todo?.source?.schedule || !provider || !DATE.test(next.date)) return false
+  const patch: TodoSourcePatch = {
+    date: next.date,
+    ...(next.endDate && DATE.test(next.endDate) && next.endDate > next.date ? { endDate: next.endDate } : {}),
+    ...(next.startTime && TIME.test(next.startTime) ? { startTime: next.startTime } : {}),
+    ...(next.startTime && next.endTime && TIME.test(next.endTime) ? { endTime: next.endTime } : {})
+  }
+  const s = store()
+  const swap = (entry: TodoRecord): void => {
+    s.all = s.all.map((current) => (current.id === id ? entry : current))
+    applyVisibility()
+  }
+  const { endDate: _endDate, startTime: _startTime, endTime: _endTime, ...rest } = todo
+  swap({ ...rest, dueDate: patch.date!, ...(patch.endDate ? { endDate: patch.endDate } : {}), ...(patch.startTime ? { startTime: patch.startTime } : {}), ...(patch.endTime ? { endTime: patch.endTime } : {}) })
+  const result = await provider.invoke('update', [todo.source.itemId, patch]).catch(() => null)
   const ok = !!result?.ok && result.value === true
   if (!ok) swap(todo)
   scheduleRefresh()

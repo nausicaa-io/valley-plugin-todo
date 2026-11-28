@@ -34,6 +34,27 @@ export type TodoSourceItem = {
   icon?: TodoSourceIcon
   /** True when `completed` cannot be changed from To-Do. */
   readOnly?: boolean
+  /**
+   * The time `update` can write (1.1.0): `date` a day only, `datetime` a day and
+   * a start time, `range` a start and an optional end (`endDate`, `endTime`).
+   * Absent: the time cannot be changed from To-Do or Calendar.
+   */
+  schedule?: TodoSourceSchedule
+}
+
+export type TodoSourceSchedule = 'date' | 'datetime' | 'range'
+
+/**
+ * What `update` changes. `completed` alone sets the done state. With `date`
+ * (1.1.0) the patch is the item's whole new time and a key left out is cleared;
+ * the provider resolves false when the item cannot hold it.
+ */
+export type TodoSourcePatch = {
+  completed?: boolean
+  date?: string
+  endDate?: string
+  startTime?: string
+  endTime?: string
 }
 
 export type TodoSourceIntegration = {
@@ -50,8 +71,8 @@ export type TodoSourcePage = { items: TodoSourceItem[]; revision: string }
 export interface TodoItemSource {
   integration: TodoSourceIntegration
   list(request: TodoSourceListRequest): Promise<TodoSourcePage>
-  /** Sets the item's done state; resolves false when it was not changed. */
-  update?(itemId: string, patch: { completed: boolean }): Promise<boolean>
+  /** Sets the item's done state or its time; resolves false when it was not changed. */
+  update?(itemId: string, patch: TodoSourcePatch): Promise<boolean>
   /** Shows the item in its own plugin; resolves false when it no longer exists. */
   open(itemId: string, options?: { newTab?: boolean }): Promise<boolean>
 }
@@ -65,7 +86,7 @@ const icon: InteropValueSchema = { type: 'object', required: ['viewBox', 'path']
 const item: InteropValueSchema = {
   type: 'object',
   required: ['id', 'title', 'date'],
-  properties: { id: text, title: text, date: text, endDate: text, startTime: text, endTime: text, completed: flag, note: text, group: text, icon, readOnly: flag }
+  properties: { id: text, title: text, date: text, endDate: text, startTime: text, endTime: text, completed: flag, note: text, group: text, icon, readOnly: flag, schedule: text }
 }
 const integration: InteropValueSchema = {
   type: 'object',
@@ -74,7 +95,7 @@ const integration: InteropValueSchema = {
 }
 
 export const TODO_ITEM_SOURCE_V1 = resolveInteropContract({
-  id: 'todo.itemSource', kind: 'service', version: '1.0.0', cardinality: 'many',
+  id: 'todo.itemSource', kind: 'service', version: '1.1.0', cardinality: 'many',
   wire: {
     metadataKeys: ['integration'],
     value: {
@@ -88,7 +109,7 @@ export const TODO_ITEM_SOURCE_V1 = resolveInteropContract({
         result: { type: 'object', required: ['items', 'revision'], properties: { items: { type: 'array', items: item, maxItems: TODO_ITEM_SOURCE_LIMITS.items }, revision: text } }
       },
       update: {
-        args: { type: 'tuple', items: [text, { type: 'object', required: ['completed'], properties: { completed: flag } }] },
+        args: { type: 'tuple', items: [text, { type: 'object', properties: { completed: flag, date: text, endDate: text, startTime: text, endTime: text } }] },
         result: flag
       },
       open: {

@@ -23,7 +23,7 @@ import { generateId } from '../domain/ids'
 import { isTodoPriority } from '../domain/validation'
 import { spanEnd } from '../model/span'
 import { uiText } from '../localization'
-import { findContributed, getContributedTodos, isContributedId, onContributedTodos, openContributed, setContributedCompleted } from './itemSources'
+import { findContributed, getContributedTodos, isContributedId, onContributedTodos, openContributed, setContributedCompleted, setContributedSchedule } from './itemSources'
 
 export function openTodoCalendar(todo: TodoRecord): boolean {
   const date = todo.dueDate?.slice(0, 10)
@@ -95,8 +95,9 @@ function sourceIconUri(icon: { viewBox: string; path: string } | undefined): str
 
 /**
  * An item another plugin lists in To-Do (28 Nov), passed on to Calendar with its
- * namespaced id and its plugin's icon. Read-only there, as in To-Do: only its own
- * plugin changes it.
+ * namespaced id and its plugin's icon. Calendar moves and resizes it when its
+ * provider can write its time (`schedule`, 28 Nov); the change goes to the
+ * provider's `update`, never into To-Do's own tasks.
  */
 function toForwardedItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceItem {
   return {
@@ -110,7 +111,7 @@ function toForwardedItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceI
     ...(todo.source?.completable ? { completed: todo.completed } : {}),
     ...(todo.note ? { note: todo.note } : {}),
     ...(todo.group ? { group: todo.group, color: groupColorFor(todo.group, groups) } : {}),
-    readOnly: true
+    readOnly: !todo.source?.schedule
   }
 }
 
@@ -120,6 +121,8 @@ function forwardedItems(startDate: string, endDate: string, groups: TodoGroup[])
     .filter((todo) => todo.dueDate && todo.dueDate.slice(0, 10) <= endDate && (spanEnd(todo) ?? todo.dueDate.slice(0, 10)) >= startDate)
     .map((todo) => toForwardedItem(todo, groups))
 }
+
+const SCHEDULE_KEYS = new Set(['date', 'endDate', 'startTime', 'endTime'])
 
 function merge(todo: TodoRecord, patch: CalendarItemPatch): TodoRecord {
   return {
@@ -338,7 +341,12 @@ export function registerCalendarSource(): () => void {
     update: async (itemId, patch) => {
       if (isContributedId(itemId)) {
         const keys = Object.keys(patch).filter((key) => (patch as Record<string, unknown>)[key] !== undefined)
-        return keys.length === 1 && typeof patch.completed === 'boolean' ? setContributedCompleted(itemId, patch.completed) : false
+        if (keys.length === 1 && typeof patch.completed === 'boolean') return setContributedCompleted(itemId, patch.completed)
+        // A move or resize in Calendar's grid: the item's whole new time.
+        if (typeof patch.date === 'string' && keys.every((key) => SCHEDULE_KEYS.has(key))) {
+          return setContributedSchedule(itemId, { date: patch.date, endDate: patch.endDate, startTime: patch.startTime, endTime: patch.endTime })
+        }
+        return false
       }
       const todo = await loadTodo(itemId)
       return todo ? updateTodo(todo.id, merge(todo, patch), todo.updatedAt) : false
@@ -346,8 +354,17 @@ export function registerCalendarSource(): () => void {
 
     remove: async (itemId) => (isContributedId(itemId) ? false : deleteTodo(itemId)),
 
+    // "Open in To-Do" shows the row in To-Do's sidebar, another plugin's item too
+    // (28 Nov: it opened that plugin instead, the same as "Open in Cortex").
     open: async (itemId) => {
-      if (isContributedId(itemId)) { await openContributed(itemId); return }
+      const foreign = findContributed(itemId)
+      if (foreign?.source) {
+        await api.workspace.revealOwnPanel('left_sidebar')
+        setView(foreign.completed ? { kind: 'smart', id: 'completed' } : { kind: 'sources', owners: [foreign.source.owner] })
+        revealRequestStore().request(foreign.id, 'focus')
+        return
+      }
+      if (isContributedId(itemId)) return
       const todo = await loadTodo(itemId)
       await api.workspace.revealOwnPanel('left_sidebar')
       if (todo) {
@@ -360,14 +377,17 @@ export function registerCalendarSource(): () => void {
 
     actions: async (itemId) => {
       const foreign = findContributed(itemId)
-      if (foreign?.source) return [{ id: 'open-source', label: uiText('todo.sources.open', { p0: foreign.source.name }), icon: 'open' as const }]
+      // The provider's own glyph leads the entry (an SVG data URI, which Calendar
+      // 3.3.40+ draws; an older Calendar falls back to To-Do's icon).
+      if (foreign?.source) return [{ id: 'open-source', label: uiText('todo.sources.open', { p0: foreign.source.name }), icon: (foreign.source.icon ? sourceIconUri(foreign.source.icon) : 'open') as CalendarItemAction['icon'] }]
       if (isContributedId(itemId)) return []
       const todo = await loadTodo(itemId)
       return todo ? todoActions(todo) : []
     },
 
     runAction: async (itemId, actionId) => {
-      if (isContributedId(itemId)) return actionId === 'open-source' ? openContributed(itemId) : false
+      // Calendar's double-click asks for `edit`: another plugin's item is edited there.
+      if (isContributedId(itemId)) return actionId === 'open-source' || actionId === 'edit' ? openContributed(itemId) : false
       const todo = await loadTodo(itemId)
       return todo ? runTodoAction(todo, actionId) : false
     }
