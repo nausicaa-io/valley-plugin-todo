@@ -55,6 +55,7 @@ import { filterVisibleTodos } from '../state/visibleTodos'
 import { useComposer } from './panel/Composer'
 import { GroupsNav } from './panel/GroupsNav'
 import { PluginsNav } from './panel/PluginsNav'
+import { SourcesButton } from './SourcesButton'
 import { PanelSortPopover, sortFieldGlyph } from './panel/popovers'
 
 
@@ -252,6 +253,8 @@ export const TodoPanel = (): ReactElement => {
               >
                 {completion ? COMPLETION_ICONS[completion] : <ListFilter />}
               </button>
+              {/* The plugins listing items in To-Do: show only one, or hide one (28 Nov). */}
+              <SourcesButton className="todo-menu-btn todo-sources-menu-btn" />
               <button
                 className="todo-menu-btn todo-density-menu-btn"
                 aria-label={uiText('auto.e3719eae891e')}

@@ -413,5 +413,7 @@
   "todo.view.expandSection": "展开{{p0}}",
   "todo.sources.selected": "{{count}} 个插件",
   "todo.settings.groupsSectionCollapsedSetting": "分组区域已折叠",
-  "todo.settings.pluginsSectionCollapsedSetting": "插件区域已折叠"
+  "todo.settings.pluginsSectionCollapsedSetting": "插件区域已折叠",
+  "todo.sources.only": "仅 {{p0}}",
+  "todo.sources.openInCalendar": "在日历中打开"
 }

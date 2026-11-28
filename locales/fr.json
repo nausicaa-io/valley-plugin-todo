@@ -413,5 +413,7 @@
   "todo.view.expandSection": "Déplier {{p0}}",
   "todo.sources.selected": "{{count}} plugins",
   "todo.settings.groupsSectionCollapsedSetting": "Section Groupes repliée",
-  "todo.settings.pluginsSectionCollapsedSetting": "Section Plugins repliée"
+  "todo.settings.pluginsSectionCollapsedSetting": "Section Plugins repliée",
+  "todo.sources.only": "Seulement {{p0}}",
+  "todo.sources.openInCalendar": "Ouvrir dans Calendrier"
 }

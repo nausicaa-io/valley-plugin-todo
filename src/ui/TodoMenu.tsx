@@ -17,6 +17,7 @@ import {
   Weekend
 } from './icons'
 import { openContributed } from '../integrations/itemSources'
+import { openTodoCalendar } from '../integrations/calendarSource'
 import { todoPriorityLabel, uiText } from '../localization'
 import { PRIORITIES, isoDay } from '../model/sort'
 import { statusMenuOptions, effectiveStatus, patchForStatus } from '../state/statusStore'
@@ -70,6 +71,8 @@ function openSourceItemMenu(target: UiMenuTarget, todo: TodoRecord, done: boolea
   const source = todo.source!
   return api.ui.openMenu([
     { label: uiText('todo.sources.open', { p0: source.name }), icon: <SourceGlyph icon={source.icon} />, onSelect: (context?: { newTab?: boolean }) => void openContributed(todo.id, context?.newTab ? { newTab: true } : undefined) },
+    // The item's day in Calendar, where To-Do forwards it (28 Nov).
+    ...(todo.dueDate ? [{ label: uiText('todo.sources.openInCalendar'), icon: <CalendarDays />, onSelect: () => { openTodoCalendar(todo) } }] : []),
     ...(done === null ? [] : [{ label: uiText('todo.status.completed'), icon: <CircleCheck />, type: 'checkbox' as const, checked: done, onSelect: () => onPatch({ completed: !done }) }])
   ], target).then(() => {})
 }

@@ -413,5 +413,7 @@
   "todo.view.expandSection": "{{p0}} aufklappen",
   "todo.sources.selected": "{{count}} Plugins",
   "todo.settings.groupsSectionCollapsedSetting": "Bereich Gruppen zugeklappt",
-  "todo.settings.pluginsSectionCollapsedSetting": "Bereich Plugins zugeklappt"
+  "todo.settings.pluginsSectionCollapsedSetting": "Bereich Plugins zugeklappt",
+  "todo.sources.only": "Nur {{p0}}",
+  "todo.sources.openInCalendar": "Im Kalender öffnen"
 }

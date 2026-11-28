@@ -413,5 +413,7 @@
   "todo.view.expandSection": "Unfold {{p0}}",
   "todo.sources.selected": "{{count}} plugins",
   "todo.settings.groupsSectionCollapsedSetting": "Groups section folded",
-  "todo.settings.pluginsSectionCollapsedSetting": "Plugins section folded"
+  "todo.settings.pluginsSectionCollapsedSetting": "Plugins section folded",
+  "todo.sources.only": "Only {{p0}}",
+  "todo.sources.openInCalendar": "Open in Calendar"
 }

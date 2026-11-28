@@ -413,5 +413,7 @@
   "todo.view.expandSection": "Desplegar {{p0}}",
   "todo.sources.selected": "{{count}} plugins",
   "todo.settings.groupsSectionCollapsedSetting": "Sección Grupos contraída",
-  "todo.settings.pluginsSectionCollapsedSetting": "Sección Plugins contraída"
+  "todo.settings.pluginsSectionCollapsedSetting": "Sección Plugins contraída",
+  "todo.sources.only": "Solo {{p0}}",
+  "todo.sources.openInCalendar": "Abrir en Calendario"
 }
