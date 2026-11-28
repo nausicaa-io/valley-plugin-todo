@@ -440,9 +440,9 @@ export const Strikethrough = (p: IconProps): ReactElement => (
 )
 
 
-/** Lucide `puzzle`: the plugins whose items To-Do shows, in both headers and the sidebar section (28 Nov). */
+/** Valley's plugins glyph (four triangles, flat side down), the one the app draws for plugins: both headers' Plugins buttons and the sidebar Plugins section (28 Nov). */
 export const PluginGlyph = (p: IconProps): ReactElement => (
-  <Svg {...p}><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></Svg>
+  <FilledSvg {...p}><path d="M5.67 13.43L1 21.53L10.35 21.53ZM12 19.99L16.42 12.33L7.58 12.33ZM13.65 21.53L23 21.53L18.33 13.43ZM7.58 10.13L16.42 10.13L12 2.47Z" /></FilledSvg>
 )
 
 export const Eye = (p: IconProps): ReactElement => (
