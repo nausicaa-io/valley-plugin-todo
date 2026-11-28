@@ -22,6 +22,8 @@ import { DEFAULT_VIEW, setView } from '../state/viewStore'
 import { generateId } from '../domain/ids'
 import { isTodoPriority } from '../domain/validation'
 import { spanEnd } from '../model/span'
+import { uiText } from '../localization'
+import { findContributed, getContributedTodos, isContributedId, onContributedTodos, openContributed, setContributedCompleted } from './itemSources'
 
 export function openTodoCalendar(todo: TodoRecord): boolean {
   const date = todo.dueDate?.slice(0, 10)
@@ -82,6 +84,41 @@ function toItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceItem | nul
     ...(todo.group ? { group: todo.group } : {}),
     ...(todo.color ? { color: todo.color } : todo.group ? { color: groupColorFor(todo.group, groups) } : {})
   }
+}
+
+/** A provider's glyph as the chip icon Calendar draws (an SVG data URI). */
+function sourceIconUri(icon: { viewBox: string; path: string } | undefined): string {
+  if (!icon) return 'list-todo'
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icon.viewBox.replace(/[^0-9 .-]/g, '')}"><path fill="currentColor" d="${icon.path.replace(/[^0-9a-zA-Z .,-]/g, '')}"/></svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+/**
+ * An item another plugin lists in To-Do (28 Nov), passed on to Calendar with its
+ * namespaced id and its plugin's icon. Read-only there, as in To-Do: only its own
+ * plugin changes it.
+ */
+function toForwardedItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceItem {
+  return {
+    icon: sourceIconUri(todo.source?.icon),
+    id: todo.id,
+    title: todo.title,
+    date: todo.dueDate.slice(0, 10),
+    ...(spanEnd(todo) ? { endDate: spanEnd(todo) } : {}),
+    ...(todo.startTime ? { startTime: todo.startTime } : {}),
+    ...(todo.endTime ? { endTime: todo.endTime } : {}),
+    ...(todo.source?.completable ? { completed: todo.completed } : {}),
+    ...(todo.note ? { note: todo.note } : {}),
+    ...(todo.group ? { group: todo.group, color: groupColorFor(todo.group, groups) } : {}),
+    readOnly: true
+  }
+}
+
+/** The forwarded items that overlap `startDate`…`endDate`. */
+function forwardedItems(startDate: string, endDate: string, groups: TodoGroup[]): CalendarSourceItem[] {
+  return getContributedTodos()
+    .filter((todo) => todo.dueDate && todo.dueDate.slice(0, 10) <= endDate && (spanEnd(todo) ?? todo.dueDate.slice(0, 10)) >= startDate)
+    .map((todo) => toForwardedItem(todo, groups))
 }
 
 function merge(todo: TodoRecord, patch: CalendarItemPatch): TodoRecord {
@@ -264,8 +301,10 @@ export function registerCalendarSource(): () => void {
       if (cursor && accepted !== currentRevision()) throw new Error('Calendar source cursor is stale; restart the range.')
       const groups = getGroups()
       const published = currentRevision()
+      const own = page.todos.map(todo => toItem(todo, groups)).filter((item): item is CalendarSourceItem => !!item)
       return {
-        items: page.todos.map(todo => toItem(todo, groups)).filter((item): item is CalendarSourceItem => !!item),
+        // Other plugins' items ride on the last page, so a range lists each of them once.
+        items: page.cursor ? own : [...own, ...forwardedItems(startDate, endDate, groups)],
         revision: published,
         ...(page.cursor ? { cursor: JSON.stringify({ startDate, endDate, limit, revision: published, cursor: page.cursor }) } : {})
       }
@@ -297,13 +336,18 @@ export function registerCalendarSource(): () => void {
     },
 
     update: async (itemId, patch) => {
+      if (isContributedId(itemId)) {
+        const keys = Object.keys(patch).filter((key) => (patch as Record<string, unknown>)[key] !== undefined)
+        return keys.length === 1 && typeof patch.completed === 'boolean' ? setContributedCompleted(itemId, patch.completed) : false
+      }
       const todo = await loadTodo(itemId)
       return todo ? updateTodo(todo.id, merge(todo, patch), todo.updatedAt) : false
     },
 
-    remove: (itemId) => deleteTodo(itemId),
+    remove: async (itemId) => (isContributedId(itemId) ? false : deleteTodo(itemId)),
 
     open: async (itemId) => {
+      if (isContributedId(itemId)) { await openContributed(itemId); return }
       const todo = await loadTodo(itemId)
       await api.workspace.revealOwnPanel('left_sidebar')
       if (todo) {
@@ -315,11 +359,15 @@ export function registerCalendarSource(): () => void {
     configure: () => api.workspace.openOwnSettings(),
 
     actions: async (itemId) => {
+      const foreign = findContributed(itemId)
+      if (foreign?.source) return [{ id: 'open-source', label: uiText('todo.sources.open', { p0: foreign.source.name }), icon: 'open' as const }]
+      if (isContributedId(itemId)) return []
       const todo = await loadTodo(itemId)
       return todo ? todoActions(todo) : []
     },
 
     runAction: async (itemId, actionId) => {
+      if (isContributedId(itemId)) return actionId === 'open-source' ? openContributed(itemId) : false
       const todo = await loadTodo(itemId)
       return todo ? runTodoAction(todo, actionId) : false
     }
@@ -333,11 +381,14 @@ export function registerCalendarSource(): () => void {
   // Recolouring a group is a settings write, not a todo write — without this the
   // calendar keeps serving the old colour until some unrelated todo changes.
   const offGroups = onGroupsChanged(bump)
+  // Another plugin's items changed, or one was shown or hidden from the header.
+  const offContributed = onContributedTodos(bump)
   const offSource = api.interop.services.provide(CALENDAR_ITEM_SOURCE_V2, source)
   return () => {
     active = false
     offChanges()
     offGroups()
+    offContributed()
     offSource()
     api.interop.state.publish(CALENDAR_ITEM_SOURCE_REVISION_V1, null)
   }

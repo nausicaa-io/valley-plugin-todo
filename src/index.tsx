@@ -14,6 +14,7 @@ import { injectStyles } from './styles'
 import { registerTodoCommands } from './commands/commands'
 import { registerTodoFence } from './ui/fence'
 import { registerCalendarSource } from './integrations/calendarSource'
+import { startItemSources } from './integrations/itemSources'
 import { registerSearchCard } from './ui/searchCard'
 import { AllPanel } from './ui/TodoPanel'
 import { NoteTasksPanel } from './ui/NoteTasksPanel'
@@ -60,6 +61,8 @@ export function register(api: ValleyPluginApi): () => void {
   const offFence = registerTodoFence()
   // Offer our dated tasks to any calendar surface. Nothing here names Calendar;
   // if no consumer is installed the registration simply goes unread.
+  // Items other plugins list in To-Do (todo.itemSource); started before the Calendar source, which forwards them.
+  const offItemSources = startItemSources()
   const offCalendarSource = registerCalendarSource()
   // In the sandbox the first `providers()` or `subscribe()` starts the provider watch; started here so
   // `openTodoCalendar` finds this plugin's own source id synchronously.
@@ -80,6 +83,7 @@ export function register(api: ValleyPluginApi): () => void {
     offAgentTools()
     offFence()
     offCalendarSource()
+    offItemSources()
     offCalendarSources()
     offSearchCard()
     offReminders()

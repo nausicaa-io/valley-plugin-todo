@@ -2,7 +2,7 @@ import { React, api, registerTodoRow } from '../../runtime'
 import type { ReactElement } from 'react'
 import type { TodoRecord } from '../../types'
 import { allGroups, groupColorFor, type TodoGroup } from '../../model/groups'
-import { Flag, MapPin } from '../icons'
+import { Flag, MapPin, SourceGlyph } from '../icons'
 import { groupMenuItems, openTodoContextMenu } from '../TodoMenu'
 import { memoRow, useStatusCheck, useTitleHtml, type RowEnv } from '../TodoRow'
 import { confirmDeleteTodo } from '../../data/undo'
@@ -43,6 +43,8 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
   const { check } = useStatusCheck(todo, pending, actions.patchTodo)
 
   const status = effectiveStatus(todo)
+  // An item another plugin lists (28 Nov) is read-only here: its cells never open an editor.
+  const foreign = !!todo.source
   const patch = (next: Partial<TodoRecord>): unknown => actions.patchTodo(todo.id, next)
   const today = env.today
   const dateFormat = env.dateFormat
@@ -76,12 +78,14 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
     void open.catch(() => {}).finally(() => setEditing((current) => (current === column ? null : current)))
   }
   const editIn = (column: TodoColumn, anchor: HTMLElement, label: string, render: () => ReactElement, width = 260): void => {
+    if (foreign) return
     track(column, api.ui.openPopover(render, { anchor, align: 'start', gap: 4 }, { className: 'todo-cell-popover', ariaLabel: label, width }))
   }
   const placeholder = (column: TodoColumn, icon: ReactElement | null, label: string): ReactElement | null =>
     editing === column ? <span className="todo-table-placeholder">{icon}<span>{label}</span></span> : null
   const tdClass = (column: TodoColumn): string => `todo-table-${column}${editing === column ? ' is-editing' : ''}`
   const openNotes = (anchor: HTMLElement): void => {
+    if (foreign) return
     let value = todo.note
     const save = (): void => { if (value !== todo.note) void patch({ note: value }) }
     setEditing('note')
@@ -110,7 +114,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
               className="todo-table-edit-btn"
               disabled={pending}
               aria-label={uiText('todo.table.editCell', { p0: uiText('todo.table.group') })}
-              onClick={(event) => track('group', api.ui.openMenu([
+              onClick={(event) => !foreign && track('group', api.ui.openMenu([
                 { label: uiText('todo.chip.noGroup'), type: 'radio' as const, checked: !todo.group, onSelect: () => patch({ group: undefined }) },
                 ...groupMenuItems(allGroups(groups), groups, (name) => ({
                   label: name,
@@ -135,7 +139,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
               className={`todo-table-cell-btn${todo.priority === 'normal' ? ' muted' : ''}`}
               disabled={pending}
               title={uiText('todo.table.priority')}
-              onClick={(event) => track('priority', api.ui.openMenu(PRIORITY_ORDER.map((id) => ({
+              onClick={(event) => !foreign && track('priority', api.ui.openMenu(PRIORITY_ORDER.map((id) => ({
                 label: todoPriorityLabel(id),
                 icon: <PriorityIcon priority={id} />,
                 type: 'radio' as const,
@@ -176,7 +180,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
               disabled={pending}
               aria-label={uiText('todo.flag')}
               title={uiText(todo.flagged ? 'todo.flagged' : 'todo.flag')}
-              onClick={() => patch({ flagged: !todo.flagged })}
+              onClick={() => { if (!foreign) void patch({ flagged: !todo.flagged }) }}
             >
               <Flag />
             </button>
@@ -295,6 +299,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
                 if (api.ui.hasModKey(event) || event.shiftKey) { onPick(todo.id, event.shiftKey); return }
                 if (event.detail > 1) return
                 if (titleTimer.current) clearTimeout(titleTimer.current)
+                if (foreign) return
                 titleTimer.current = setTimeout(() => {
                   titleTimer.current = null
                   // Deselected meanwhile (Escape, another row): the click no longer asks for an edit.
@@ -312,7 +317,9 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
         </td>
       ) : cell(id)}</React.Fragment>)}
       <td className="todo-table-actions">
-        {/* Empty on purpose (14 Nov): no ⋯ button (the row's actions are on its right-click menu) and no flag; a flag shows only in the Flagged column. */}
+        {/* Empty on purpose (14 Nov): no ⋯ button (the row's actions are on its right-click menu) and no flag; a flag shows only in the Flagged column.
+            A listed item (28 Nov) shows its plugin's icon here instead. */}
+        {todo.source && <span className="todo-flag-mark" title={uiText('todo.sources.from', { p0: todo.source.name })} aria-label={uiText('todo.sources.from', { p0: todo.source.name })}><SourceGlyph icon={todo.source.icon} /></span>}
       </td>
     </tr>
   )

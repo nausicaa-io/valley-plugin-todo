@@ -12,9 +12,11 @@ import {
   FolderInput,
   Pencil,
   TodoStatusGlyph,
+  SourceGlyph,
   Trash,
   Weekend
 } from './icons'
+import { openContributed } from '../integrations/itemSources'
 import { todoPriorityLabel, uiText } from '../localization'
 import { PRIORITIES, isoDay } from '../model/sort'
 import { statusMenuOptions, effectiveStatus, patchForStatus } from '../state/statusStore'
@@ -63,7 +65,17 @@ interface TodoMenuOptions {
  * a gesture is not reachable by keyboard or by a trackpad-less mouse, so the
  * menu keeps reschedule/flag/delete from being swipe-only.
  */
+/** An item another plugin lists (28 Nov) has one action: open it in that plugin; To-Do never edits it. */
+function openSourceItemMenu(target: UiMenuTarget, todo: TodoRecord, done: boolean | null, onPatch: TodoMenuOptions['onPatch']): Promise<void> {
+  const source = todo.source!
+  return api.ui.openMenu([
+    { label: uiText('todo.sources.open', { p0: source.name }), icon: <SourceGlyph icon={source.icon} />, onSelect: (context?: { newTab?: boolean }) => void openContributed(todo.id, context?.newTab ? { newTab: true } : undefined) },
+    ...(done === null ? [] : [{ label: uiText('todo.status.completed'), icon: <CircleCheck />, type: 'checkbox' as const, checked: done, onSelect: () => onPatch({ completed: !done }) }])
+  ], target).then(() => {})
+}
+
 function openTodoMenu(target: UiMenuTarget, { todo, groupNames, setOpenId, onEdit, onPatch, onRequestDelete, disabled = false }: TodoMenuOptions): Promise<void> {
+  if (todo.source) return openSourceItemMenu(target, todo, todo.source.completable ? todo.completed : null, onPatch)
   const currentStatus = effectiveStatus(todo)
   setOpenId(todo.id)
   const reschedule = rescheduleActions(todo.dueDate ?? '', isoDay(new Date()))
@@ -168,7 +180,10 @@ export const TodoMenu = ({
   onPatch,
   onRequestDelete,
   disabled = false
-}: TodoMenuOptions): ReactElement => (
+}: TodoMenuOptions): ReactElement => todo.source ? (
+  // A listed item wears its plugin's icon where a task has its ⋯ button.
+  <span className="todo-flag-mark" title={uiText('todo.sources.from', { p0: todo.source.name })} aria-label={uiText('todo.sources.from', { p0: todo.source.name })}><SourceGlyph icon={todo.source.icon} /></span>
+) : (
   <div className="todo-menu-wrap">
     <button
       className="todo-menu-btn"

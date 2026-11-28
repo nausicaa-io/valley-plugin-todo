@@ -401,5 +401,12 @@
   "todo.task.zoomOut": "Alejar",
   "todo.schedule.end": "Fin",
   "todo.schedule.sameDay": "Mismo día",
-  "todo.schedule.start": "Inicio"
+  "todo.schedule.start": "Inicio",
+  "todo.sources.title": "Plugins",
+  "todo.sources.empty": "Ningún plugin muestra elementos en To-Do.",
+  "todo.sources.show": "Mostrar {{p0}}",
+  "todo.sources.hide": "Ocultar {{p0}}",
+  "todo.sources.from": "De {{p0}}",
+  "todo.sources.open": "Abrir en {{p0}}",
+  "todo.settings.hiddenItemSourcesSetting": "Plugins ocultos en las listas"
 }

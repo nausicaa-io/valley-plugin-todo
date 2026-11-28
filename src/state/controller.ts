@@ -11,6 +11,7 @@ import { newTodo } from '../model/draft'
 import { usePendingIds } from './hooks'
 import { sortTodos, type SortDir, type SortField } from '../model/sort'
 import { followSpan, normalizeSpan } from '../model/span'
+import { findContributed, getContributedTodos, isContributedId, onContributedTodos, openContributed, setContributedCompleted } from '../integrations/itemSources'
 
 /**
  * Shared list state + mutation flow for every todo surface (sidebar panels and
@@ -73,7 +74,10 @@ export interface TodoRowActions {
 
 export function useTodoListController(sortField: SortField, sortDir: SortDir, surface: SlotId = 'main_workspace'): TodoListController {
   const scope = React.useRef(captureTodoScope()).current
-  const [todos, setTodos] = React.useState<TodoRecord[]>(getSharedTodos())
+  const [ownTodos, setTodos] = React.useState<TodoRecord[]>(getSharedTodos())
+  // Items other plugins list (todo.itemSource) sit beside the tasks, read-only.
+  const contributed = React.useSyncExternalStore(onContributedTodos, getContributedTodos, getContributedTodos)
+  const todos = React.useMemo(() => (contributed.length ? [...ownTodos, ...contributed] : ownTodos), [ownTodos, contributed])
   const [lastCreatedId, setLastCreatedId] = React.useState<string | null>(null)
   const [menuId, setMenuId] = React.useState<string | null>(null)
   const [editingId, setEditingId] = React.useState<string | null>(null)
@@ -161,6 +165,8 @@ export function useTodoListController(sortField: SortField, sortDir: SortDir, su
   const clearLastCreated = React.useCallback((): void => setLastCreatedId(null), [])
 
   const openDetail = React.useCallback((id: string): void => {
+    // A listed item has no To-Do editor: it opens in its own plugin.
+    if (isContributedId(id)) { void openContributed(id); return }
     selectTodoProperties(id, surface)
     setEditingId(id)
   }, [surface])
@@ -209,6 +215,14 @@ export function useTodoListController(sortField: SortField, sortDir: SortDir, su
   const patchTodo = React.useCallback(
     async (id: string, patch: Partial<TodoRecord>, documentRevision?: DocumentRevision): Promise<boolean> => {
       if (isPending(id)) return false
+      // A listed item changes only its done state, and only through its provider.
+      if (isContributedId(id)) {
+        const item = findContributed(id)
+        const keys = Object.keys(patch).filter((key) => key !== 'status' && key !== 'updatedAt')
+        if (!item?.source?.completable || keys.length !== 1 || keys[0] !== 'completed' || typeof patch.completed !== 'boolean') return false
+        setPending(id, true)
+        try { return await setContributedCompleted(id, patch.completed) } finally { setPending(id, false) }
+      }
       const current = getSharedTodos().find((t) => t.id === id)
       if (!current) return false
       const next = normalizeSpan(followSpan(current, { ...current, ...patch, updatedAt: new Date().toISOString() }))
@@ -233,7 +247,7 @@ export function useTodoListController(sortField: SortField, sortDir: SortDir, su
 
   const removeTodo = React.useCallback(
     async (id: string): Promise<void> => {
-      if (isPending(id)) return
+      if (isPending(id) || isContributedId(id)) return
       const previous = getSharedTodos().find(todo => todo.id === id)
       if (!previous) return
       setPending(id, true)

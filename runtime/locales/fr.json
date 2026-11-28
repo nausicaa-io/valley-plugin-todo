@@ -401,5 +401,12 @@
   "todo.task.zoomOut": "Zoom arrière",
   "todo.schedule.end": "Fin",
   "todo.schedule.sameDay": "Même jour",
-  "todo.schedule.start": "Début"
+  "todo.schedule.start": "Début",
+  "todo.sources.title": "Plugins",
+  "todo.sources.empty": "Aucun plugin n’affiche d’éléments dans To-Do.",
+  "todo.sources.show": "Afficher {{p0}}",
+  "todo.sources.hide": "Masquer {{p0}}",
+  "todo.sources.from": "De {{p0}}",
+  "todo.sources.open": "Ouvrir dans {{p0}}",
+  "todo.settings.hiddenItemSourcesSetting": "Plugins masqués dans les listes"
 }

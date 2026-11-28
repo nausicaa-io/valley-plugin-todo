@@ -2,10 +2,11 @@ import { React, api } from '../runtime'
 import type { CSSProperties, ReactElement } from 'react'
 import type { TodoRecord } from '../types'
 import { getSharedTodos, onSharedTodos } from '../state/sharedTodos'
+import { getContributedTodos, onContributedTodos, openContributed } from '../integrations/itemSources'
 import { useHostState } from '../state/hooks'
 import { formatDate, formatDueLabel, isoDay } from '../model/sort'
 import { todoPriorityLabel, uiText } from '../localization'
-import { Bell, Clock, Flag, Link, MapPin, Minus, Plus } from './icons'
+import { Bell, Clock, Flag, Link, MapPin, Minus, Plus, SourceGlyph } from './icons'
 import { StatusBadge } from './StatusBadge'
 import { AttachmentCard } from './AttachmentCard'
 import { GroupPill, PriorityIcon } from './table/cells'
@@ -221,10 +222,11 @@ function TaskLocation({ location }: { location: Location }): ReactElement {
 export function TaskCard(): ReactElement {
   const id = useSelectedTodoId('main_workspace')
   const todos = React.useSyncExternalStore(onSharedTodos, getSharedTodos, getSharedTodos)
+  const contributed = React.useSyncExternalStore(onContributedTodos, getContributedTodos, getContributedTodos)
   const groups = useGroups()
   useStatusVocabulary()
   const { dateFormat } = useHostState('dateFormat')
-  const todo = id ? todos.find((candidate) => candidate.id === id) : undefined
+  const todo = id ? todos.find((candidate) => candidate.id === id) ?? contributed.find((candidate) => candidate.id === id) : undefined
   if (!todo) return <div className="right-sidebar-empty"><p>{uiText('todo.task.empty')}</p></div>
   const status = effectiveStatus(todo)
   const day = todo.dueDate
@@ -250,6 +252,12 @@ export function TaskCard(): ReactElement {
         {when && <div className={`todo-task-line${overdue ? ' is-overdue' : ''}`}><Clock /><span>{when}</span></div>}
         {reminder && <div className="todo-task-line" title={uiText('todo.reminderSet')}><Bell /><span>{reminder}</span></div>}
         {todo.note?.trim() && <p className="todo-task-note">{todo.note.trim()}</p>}
+        {/* A listed item (28 Nov) names its plugin, and the line opens it there. */}
+        {todo.source && (
+          <button type="button" className="todo-task-line todo-task-link" title={uiText('todo.sources.open', { p0: todo.source.name })} onClick={(event) => void openContributed(todo.id, api.ui.hasModKey(event) ? { newTab: true } : undefined)}>
+            <SourceGlyph icon={todo.source.icon} /><span>{uiText('todo.sources.open', { p0: todo.source.name })}</span>
+          </button>
+        )}
         <div className="todo-task-facts">
           <StatusBadge status={status} />
           {todo.priority !== 'normal' && <span className="todo-task-fact"><PriorityIcon priority={todo.priority} />{todoPriorityLabel(todo.priority)}</span>}

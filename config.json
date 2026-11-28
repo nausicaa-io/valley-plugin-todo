@@ -535,6 +535,18 @@
       "kind": "state",
       "range": "^1.0.0",
       "optional": true
+    },
+    {
+      "id": "todo.itemSource",
+      "kind": "service",
+      "range": "^1.0.0",
+      "optional": true
+    },
+    {
+      "id": "todo.itemSourceRevision",
+      "kind": "state",
+      "range": "^1.0.0",
+      "optional": true
     }
   ],
   "guardPresets": {
@@ -3812,6 +3824,22 @@
         },
         "default": [],
         "labelKey": "todo.settings.collapsedGroupsSetting"
+      },
+      {
+        "key": "hiddenItemSources",
+        "label": "Hidden plugins in the lists",
+        "type": "custom",
+        "settingsVisible": false,
+        "schema": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "default": [],
+        "labelKey": "todo.settings.hiddenItemSourcesSetting"
       },
       {
         "key": "smartLists",

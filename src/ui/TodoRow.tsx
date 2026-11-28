@@ -146,6 +146,9 @@ export function useTitleHtml(title: string): string {
  */
 export function useStatusCheck(todo: TodoRecord, pending: boolean, patchTodo: TodoRowActions['patchTodo']): { check: ReactElement; cancelHold: () => void } {
   const status = effectiveStatus(todo)
+  // An item another plugin lists ticks only through its provider and has no status list.
+  const foreign = todo.source
+  const locked = !!foreign && !foreign.completable
   const checkboxRef = React.useRef<HTMLInputElement>(null)
   const longPressTimer = React.useRef<number | null>(null)
   const longPressed = React.useRef(false)
@@ -169,9 +172,10 @@ export function useStatusCheck(todo: TodoRecord, pending: boolean, patchTodo: To
         // lands in the Completed list — but a tick would claim the work
         // happened, and it explicitly did not; it gets the ✕ glyph instead.
         checked={status === 'completed'}
-        aria-disabled={pending || undefined}
+        aria-disabled={pending || locked || undefined}
+        disabled={locked}
         onPointerDown={() => {
-          if (pending) return
+          if (pending || foreign) return
           longPressed.current = false
           cancelHold()
           longPressTimer.current = window.setTimeout(() => {
@@ -200,7 +204,7 @@ export function useStatusCheck(todo: TodoRecord, pending: boolean, patchTodo: To
             longPressed.current = false
             return
           }
-          void patchTodo(todo.id, patchForStatus(e.target.checked ? 'completed' : null))
+          void patchTodo(todo.id, foreign ? { completed: e.target.checked } : patchForStatus(e.target.checked ? 'completed' : null))
         }}
         aria-label={uiText('auto.13816aca9c25', { p0: todo.title })}
       />
@@ -296,6 +300,8 @@ export const TodoRow = memoRow(function TodoRow({
   const openCalendar = (): void => {
     if (!openTodoCalendar(todo)) actions.openDetail(todo.id)
   }
+  // A listed item opens in its own plugin on a click; To-Do never edits it.
+  const foreign = !!todo.source
 
   const patch = (next: Partial<TodoRecord>): unknown => actions.patchTodo(todo.id, next)
 
@@ -318,7 +324,7 @@ export const TodoRow = memoRow(function TodoRow({
   )
 
   return (
-    <SwipeRow todo={todo} disabled={pending} actions={swipeActions} onEngage={cancelHold}>
+    <SwipeRow todo={todo} disabled={pending || foreign} actions={swipeActions} onEngage={cancelHold}>
       <article
         ref={rowRef}
         className={`todo-row todo-row-navigable${todo.completed ? ' completed' : ''}${
@@ -363,12 +369,13 @@ export const TodoRow = memoRow(function TodoRow({
           // The second click of a double-click is the editor's, not the
           // Calendar's — navigating twice for one gesture is noise.
           if (e.detail > 1) return
+          if (foreign) { actions.openDetail(todo.id); return }
           if (clickTimer.current) clearTimeout(clickTimer.current)
           clickTimer.current = setTimeout(() => { clickTimer.current = null; openCalendar() }, 220)
         }}
         onDoubleClick={(e) => {
           if (clickTimer.current) { clearTimeout(clickTimer.current); clickTimer.current = null }
-          if ((e.target as Element).closest('input, button, a, textarea, [contenteditable="true"], .cm-editor')) return
+          if (foreign || (e.target as Element).closest('input, button, a, textarea, [contenteditable="true"], .cm-editor')) return
           actions.openDetail(todo.id)
         }}
       >

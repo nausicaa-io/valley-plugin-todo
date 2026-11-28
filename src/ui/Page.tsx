@@ -4,6 +4,7 @@ import type { MainWorkspaceViewProps, UiMenuItem } from '@valley/plugin-sdk'
 import { useActiveCalendarSelection, useHostState } from '../state/hooks'
 import { FolderInput, GroupGlyph, Link, Plus, Search, Settings, X } from './icons'
 import { useTodoListController } from '../state/controller'
+import { SourcesButton } from './SourcesButton'
 import { TodoDetailModal } from './TodoDetail'
 import { openManageGroups } from './GroupEditor'
 import { useGroups } from '../state/groupStore'
@@ -258,6 +259,7 @@ export const Page = ({ navigation, instanceId }: MainWorkspaceViewProps): ReactE
           >
             {searchOpen ? <X /> : <Search />}
           </button>
+          <SourcesButton />
           <PriorityFacet />
           <ColumnsButton />
           <button

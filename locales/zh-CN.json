@@ -401,5 +401,12 @@
   "todo.task.zoomOut": "缩小",
   "todo.schedule.end": "结束",
   "todo.schedule.sameDay": "同一天",
-  "todo.schedule.start": "开始"
+  "todo.schedule.start": "开始",
+  "todo.sources.title": "插件",
+  "todo.sources.empty": "没有插件在待办中列出条目。",
+  "todo.sources.show": "显示 {{p0}}",
+  "todo.sources.hide": "隐藏 {{p0}}",
+  "todo.sources.from": "来自 {{p0}}",
+  "todo.sources.open": "在 {{p0}} 中打开",
+  "todo.settings.hiddenItemSourcesSetting": "列表中隐藏的插件"
 }

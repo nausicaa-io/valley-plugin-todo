@@ -401,5 +401,12 @@
   "todo.task.zoomOut": "Verkleinern",
   "todo.schedule.end": "Ende",
   "todo.schedule.sameDay": "Gleicher Tag",
-  "todo.schedule.start": "Beginn"
+  "todo.schedule.start": "Beginn",
+  "todo.sources.title": "Plugins",
+  "todo.sources.empty": "Kein Plugin zeigt Einträge in To-Do.",
+  "todo.sources.show": "{{p0}} einblenden",
+  "todo.sources.hide": "{{p0}} ausblenden",
+  "todo.sources.from": "Aus {{p0}}",
+  "todo.sources.open": "In {{p0}} öffnen",
+  "todo.settings.hiddenItemSourcesSetting": "Ausgeblendete Plugins in den Listen"
 }

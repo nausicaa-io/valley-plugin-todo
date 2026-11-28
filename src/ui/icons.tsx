@@ -439,3 +439,20 @@ export const Strikethrough = (p: IconProps): ReactElement => (
   <Svg {...p}><path d="M16 4H9a3 3 0 0 0-2.83 4M14 12a4 4 0 0 1 0 8H6M4 12h16" /></Svg>
 )
 
+
+/** Lucide `plug`: the header button that lists the plugins whose items To-Do shows (28 Nov). */
+export const PlugGlyph = (p: IconProps): ReactElement => (
+  <Svg {...p}><path d="M12 22v-5" /><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /></Svg>
+)
+
+export const Eye = (p: IconProps): ReactElement => (
+  <Svg {...p}><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></Svg>
+)
+
+export const EyeOff = (p: IconProps): ReactElement => (
+  <Svg {...p}><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" /><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" /><path d="m2 2 20 20" /></Svg>
+)
+
+/** A providing plugin's own glyph (one path, filled with currentColor), else the plug. */
+export const SourceGlyph = ({ icon, ...p }: IconProps & { icon?: { viewBox: string; path: string } }): ReactElement =>
+  icon ? <FilledSvg {...p} viewBox={icon.viewBox}><path d={icon.path} /></FilledSvg> : <PlugGlyph {...p} />

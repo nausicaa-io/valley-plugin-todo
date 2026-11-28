@@ -7,9 +7,10 @@ import { patchForStatus } from '../state/statusStore'
 import type { TodoRecord, TodoStatus } from '../types'
 import { loadTodo } from './reads'
 import { callUpdateResult, rawAppend, rawDelete, rawUpdate } from './client'
+import { isContributed, isContributedId } from '../integrations/itemSources'
 
 export async function appendTodo(record: TodoRecord): Promise<boolean> {
-  if (!record.id || !record.title.trim()) return false
+  if (!record.id || !record.title.trim() || isContributed(record)) return false
   const ok = await rawAppend(record)
   if (ok) {
     api.undo.push({
@@ -27,7 +28,8 @@ export async function appendTodo(record: TodoRecord): Promise<boolean> {
  * spells it; a list record's omitted focus sessions are the owner's to keep.
  */
 export async function updateTodo(id: string, record: TodoRecord, expectedUpdatedAt?: string, documentRevision?: DocumentRevision): Promise<boolean> {
-  if (!id || !record.title.trim()) return false
+  // Items another plugin lists are never saved by To-Do.
+  if (!id || !record.title.trim() || isContributedId(id) || isContributed(record)) return false
   const listed = isTodoListRecord(record)
   const sent = listed ? { ...record } : record
   if (listed) {
@@ -51,6 +53,7 @@ export async function updateTodo(id: string, record: TodoRecord, expectedUpdated
 }
 
 export async function deleteTodo(id: string): Promise<boolean> {
+  if (isContributedId(id)) return false
   const prev = await loadTodo(id)
   const ok = await rawDelete(id)
   if (ok && prev) {
@@ -93,6 +96,7 @@ export async function confirmDeleteTodo(
 
 /** Set a todo's focus-lifecycle status, rewriting only its record. */
 export async function setTodoStatus(id: string, status: TodoStatus): Promise<boolean> {
+  if (isContributedId(id)) return false
   const current = await loadTodo(id)
   if (!current) return false
   return updateTodo(id, { ...current, ...patchForStatus(status), updatedAt: new Date().toISOString() })

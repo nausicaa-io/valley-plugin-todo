@@ -7,6 +7,7 @@ import { getSharedTodos, onSharedTodos } from '../state/sharedTodos'
 import { applyTodoVisibleState, getViewHistoryState, goViewHistory, onView, readTodoVisibleState } from '../state/viewStore'
 import { pinnedView } from '../state/tabs'
 import { loadTodo } from '../data/reads'
+import { findContributed, onContributedTodos } from '../integrations/itemSources'
 import { uiText } from '../localization'
 import { useGroups } from '../state/groupStore'
 import { allGroups, groupColorFor, groupKey, groupKeysCovered, isSubgroupName } from '../model/groups'
@@ -174,7 +175,8 @@ export function useSelectedTodoId(surface: SlotId): string | null {
 function snapshot(surface: SlotId, instanceId?: string): PluginSurfaceSnapshot {
   const pinned = surface === 'main_workspace' ? pinnedView(instanceId) : null
   const view = readTodoVisibleState(pinned ?? undefined)
-  const selected = getSharedTodos().find((todo) => todo.id === state().selected.get(surface))
+  const selectedId = state().selected.get(surface)
+  const selected = getSharedTodos().find((todo) => todo.id === selectedId) ?? findContributed(selectedId)
   return {
     title: uiText('manifest.name'), view, actions: state().actions ?? [],
     ...(selected ? { item: { id: selected.id, title: selected.title, state: { ...view, todoId: selected.id } } } : {}),
@@ -186,13 +188,14 @@ function subscribe(listener: () => void): () => void {
   const listeners = state().listeners
   listeners.add(listener)
   const offTodos = onSharedTodos(listener)
+  const offContributed = onContributedTodos(listener)
   const offView = onView(listener)
   const offSettings = api.settings.subscribe(listener)
-  return () => { listeners.delete(listener); offTodos(); offView(); offSettings() }
+  return () => { listeners.delete(listener); offTodos(); offContributed(); offView(); offSettings() }
 }
 
 async function restore(raw: PluginLinkState, surface: SlotId, background = false, instanceId?: string): Promise<void> {
-  if (typeof raw.todoId === 'string' && !(await loadTodo(raw.todoId))) throw new Error('The bookmarked task no longer exists.')
+  if (typeof raw.todoId === 'string' && !findContributed(raw.todoId) && !(await loadTodo(raw.todoId))) throw new Error('The bookmarked task no longer exists.')
   if (!applyTodoVisibleState(raw, surface === 'main_workspace' && pinnedView(instanceId) !== null)) throw new Error('Unsupported To-Do bookmark.')
   selectTodoProperties(typeof raw.todoId === 'string' ? raw.todoId : null, surface)
   if (!background && typeof raw.todoId === 'string') revealRequestStore().request(raw.todoId, 'focus')
@@ -232,7 +235,7 @@ function Properties(): React.ReactElement {
 
 /** The selected task's fields, as the host reads Properties by machine. */
 async function inspectTask({ subject }: MetadataPanelSegmentContext): Promise<PluginProperty[]> {
-  const todo = subject?.item?.id ? await loadTodo(subject.item.id) : null
+  const todo = subject?.item?.id ? findContributed(subject.item.id) ?? await loadTodo(subject.item.id) : null
   return todo ? Object.entries(todo).map(([id, value]) => ({ id, label: uiText(`todo.field.${id}`), value: (value ?? null) as never, readOnly: true })) : []
 }
 

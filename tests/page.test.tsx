@@ -107,15 +107,15 @@ describe('the To-Do page', () => {
       if (element.matches('.todo-page-appbar-actions')) return [...element.children].map((child) => child.getAttribute('aria-label')).join('+')
       return 'other'
     })
-    expect(shape()).toEqual(['spacer', 'Search todos+Priority+Toggle columns+New todo'])
+    expect(shape()).toEqual(['spacer', 'Search todos+Plugins+Priority+Toggle columns+New todo'])
     expect(screen.queryByRole('textbox', { name: 'Search todos' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Search todos' }))
     const input = await screen.findByRole('textbox', { name: 'Search todos' })
     expect(input).toHaveAttribute('placeholder', 'Filter tasks…')
-    expect(shape()).toEqual(['search-field', 'Clear search+Priority+Toggle columns+New todo'])
+    expect(shape()).toEqual(['search-field', 'Clear search+Plugins+Priority+Toggle columns+New todo'])
     fireEvent.keyDown(input, { key: 'Escape' })
-    expect(shape()).toEqual(['spacer', 'Search todos+Priority+Toggle columns+New todo'])
+    expect(shape()).toEqual(['spacer', 'Search todos+Plugins+Priority+Toggle columns+New todo'])
 
     // The status filter sits on the header cell above the status checks.
     expect(container.querySelector('thead th.todo-table-select button[aria-label="Statuses"]')).toBeInTheDocument()

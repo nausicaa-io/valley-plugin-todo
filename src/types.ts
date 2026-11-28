@@ -25,4 +25,20 @@ export type TodoRecord = Omit<SdkTodoRecord, 'status' | 'statusHistory'> & {
   endDate?: string
   status?: TodoStatus
   statusHistory?: TodoStatusChange[]
+  /** Set only on an item another plugin lists through `todo.itemSource`: shown read-only, never saved. */
+  source?: TodoItemSourceRef
+}
+
+/** Where a listed item comes from (28 Nov). */
+export interface TodoItemSourceRef {
+  /** The providing plugin's id. */
+  owner: string
+  providerId: string
+  /** The item's id within its provider. */
+  itemId: string
+  /** The provider's name in the app's language. */
+  name: string
+  icon?: { viewBox: string; path: string }
+  /** The provider can set the done state of this item. */
+  completable: boolean
 }

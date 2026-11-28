@@ -16,7 +16,7 @@ This is an external plugin and is not bundled with Valley. An installed copy liv
   - `data/`: UI reads, the incremental task list, the backend RPC client and undoable writes.
   - `model/`: views, sorting, sections, search, dates, groups and the status model; `orderKeys.ts` and `orderKernel.ts` feed the Rust order kernel.
   - `state/`: settings-backed stores, the list controller, the shared visible-task filter and host-state hooks.
-  - `ui/` (with `ui/table/`, `ui/panel/` for the sidebar's composer, Groups list and popovers, and `ui/settings/` with one file per settings section), `commands/`, `integrations/` (Calendar source, Footer details, reminder clicks) and `styles/`.
+  - `ui/` (with `ui/table/`, `ui/panel/` for the sidebar's composer, Groups list and popovers, and `ui/settings/` with one file per settings section), `commands/`, `integrations/` (Calendar source, other plugins' item sources, Footer details, reminder clicks) and `styles/`.
   - `wasm/`: the Rust crate of the order kernel (`order.rs` holds the comparisons, `lib.rs` the exports; `abi/` is the vendored Valley module ABI).
 - `locales/`: English, German, Spanish, French, and Simplified Chinese catalogs.
 - `tests/`: package-owned checks using the portable SDK testkit.
@@ -51,6 +51,12 @@ Settings has two pages under To-Do: Lists and statuses (the smart lists, then th
 In the main table the first click selects a row, and ↑ and ↓ move the selection; a click on a cell of the selected row edits it. The right sidebar's Task tab (`todo.task`) shows the selected task read-only: title, date, note, status, priority, flag and group, the address (the link that opens the place), a map, tags, links and attachments. The map is drawn from OpenStreetMap tiles that the backend reads through `api.network` (`map.tile`); `config.json` declares `tile.openstreetmap.org` as the package's only network host. A new table row with a title is saved when it is left, without Enter; a row without a title is dropped. The Group column names a subgroup behind its main group ("Valley · Plugins").
 
 Tasks are independent. Add To-Do opens a compact inline editor in the left sidebar, including when the main page is active. Enter saves the task and keeps the editor ready for another; notes, tags, date, time, location, and flag are optional. Creation never opens the detail modal.
+
+## Items from other plugins
+
+Other plugins can list dated items in To-Do through the plugin-owned interop contract `todo.itemSource` 1.0.0 (service) with `todo.itemSourceRevision` 1.0.0 (state, a number the provider raises when its items change). The contract file, `src/integrations/todoItemSourceContract.ts`, is byte-identical in every providing repository. An item has an id, a title, a day (`date`) and optionally a last day (`endDate`), start and end times, a done state (`completed`), a note, a shared group name, an icon and `readOnly`; the provider names itself through `integration` (name, description, icon, translations) and offers `list`, optionally `update(itemId, { completed })`, and `open(itemId)`.
+
+To-Do shows these items in every list, the main table and the right sidebar's Task tab beside its tasks, marked with the providing plugin's icon, and never saves them: the task writer refuses their ids (`ext:<plugin>:<item>`). Their check ticks only through the provider's `update`; a click (a double-click in the table) opens them in their plugin; swipe, menus, cell editors and the edit sheet do not touch them. The plug button in the To-Do page header lists the providing plugins with an eye each; a hidden plugin's items (setting `hiddenItemSources`) leave the lists and what To-Do sends to Calendar. While To-Do is a Calendar source it forwards the visible items to Calendar, read-only, with their namespaced ids and their plugin's icon. Cortex (the Quiz plugin) lists the dated weeks of its Exercises tables this way.
 
 ## Workflow integration
 
