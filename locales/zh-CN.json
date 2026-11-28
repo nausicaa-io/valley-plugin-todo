@@ -408,5 +408,10 @@
   "todo.sources.hide": "隐藏 {{p0}}",
   "todo.sources.from": "来自 {{p0}}",
   "todo.sources.open": "在 {{p0}} 中打开",
-  "todo.settings.hiddenItemSourcesSetting": "列表中隐藏的插件"
+  "todo.settings.hiddenItemSourcesSetting": "列表中隐藏的插件",
+  "todo.view.collapseSection": "折叠{{p0}}",
+  "todo.view.expandSection": "展开{{p0}}",
+  "todo.sources.selected": "{{count}} 个插件",
+  "todo.settings.groupsSectionCollapsedSetting": "分组区域已折叠",
+  "todo.settings.pluginsSectionCollapsedSetting": "插件区域已折叠"
 }

@@ -54,6 +54,7 @@ import { visibleSelectedStatuses } from './StatusFilter'
 import { filterVisibleTodos } from '../state/visibleTodos'
 import { useComposer } from './panel/Composer'
 import { GroupsNav } from './panel/GroupsNav'
+import { PluginsNav } from './panel/PluginsNav'
 import { PanelSortPopover, sortFieldGlyph } from './panel/popovers'
 
 
@@ -340,6 +341,7 @@ export const TodoPanel = (): ReactElement => {
             undefined,
             group.parent !== undefined
           )} />
+          <PluginsNav view={view} />
         </div>
       ) : (
         <>

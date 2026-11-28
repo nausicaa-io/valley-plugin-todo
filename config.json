@@ -3842,6 +3842,28 @@
         "labelKey": "todo.settings.hiddenItemSourcesSetting"
       },
       {
+        "key": "groupsSectionCollapsed",
+        "label": "Groups section folded",
+        "type": "custom",
+        "settingsVisible": false,
+        "schema": {
+          "type": "boolean"
+        },
+        "default": false,
+        "labelKey": "todo.settings.groupsSectionCollapsedSetting"
+      },
+      {
+        "key": "pluginsSectionCollapsed",
+        "label": "Plugins section folded",
+        "type": "custom",
+        "settingsVisible": false,
+        "schema": {
+          "type": "boolean"
+        },
+        "default": false,
+        "labelKey": "todo.settings.pluginsSectionCollapsedSetting"
+      },
+      {
         "key": "smartLists",
         "label": "Smart lists",
         "type": "custom",

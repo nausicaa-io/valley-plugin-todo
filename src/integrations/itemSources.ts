@@ -31,6 +31,8 @@ export interface ItemSourceInfo {
   description?: string
   icon?: TodoSourceIcon
   count: number
+  /** Items not done yet: the count beside the provider's sidebar row. */
+  open: number
   hidden: boolean
 }
 
@@ -91,7 +93,7 @@ function applyVisibility(hidden: readonly string[] = getHiddenSources()): void {
   const s = store()
   const off = new Set(hidden)
   const visible = s.all.filter((todo) => !off.has(todo.source!.owner))
-  const sources = s.sources.map((source) => ({ ...source, hidden: off.has(source.owner) }))
+  const sources = s.sources.map((source) => ({ ...source, open: s.all.filter((todo) => todo.source!.owner === source.owner && !todo.completed).length, hidden: off.has(source.owner) }))
   const signature = JSON.stringify([visible, sources])
   if (signature === s.signature) return
   s.signature = signature
@@ -176,7 +178,7 @@ async function refresh(): Promise<void> {
       seen.add(todo.id)
       all.push(todo)
     }
-    sources.push({ owner: provider.owner, providerId: provider.providerId, name, ...(description ? { description } : {}), ...(icon ? { icon } : {}), count: seen.size, hidden: false })
+    sources.push({ owner: provider.owner, providerId: provider.providerId, name, ...(description ? { description } : {}), ...(icon ? { icon } : {}), count: seen.size, open: 0, hidden: false })
   }
   s.all = all
   s.sources = sources

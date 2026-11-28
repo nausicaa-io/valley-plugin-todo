@@ -408,5 +408,10 @@
   "todo.sources.hide": "Masquer {{p0}}",
   "todo.sources.from": "De {{p0}}",
   "todo.sources.open": "Ouvrir dans {{p0}}",
-  "todo.settings.hiddenItemSourcesSetting": "Plugins masqués dans les listes"
+  "todo.settings.hiddenItemSourcesSetting": "Plugins masqués dans les listes",
+  "todo.view.collapseSection": "Replier {{p0}}",
+  "todo.view.expandSection": "Déplier {{p0}}",
+  "todo.sources.selected": "{{count}} plugins",
+  "todo.settings.groupsSectionCollapsedSetting": "Section Groupes repliée",
+  "todo.settings.pluginsSectionCollapsedSetting": "Section Plugins repliée"
 }

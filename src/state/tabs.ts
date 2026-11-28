@@ -1,3 +1,4 @@
+import { getItemSources } from '../integrations/itemSources'
 import { React, api } from '../runtime'
 import { useHostState } from './hooks'
 import { uiText } from '../localization'
@@ -32,6 +33,10 @@ export function viewTitle(view: TodoView): string {
   }
   if (view.kind === 'tag') return `#${view.name}`
   if (view.kind === 'nogroup') return uiText('todo.chip.noGroup')
+  if (view.kind === 'sources') {
+    const names = view.owners.map((owner) => getItemSources().find((source) => source.owner === owner)?.name ?? owner)
+    return names.length === 1 ? names[0] : uiText('todo.sources.selected', { count: names.length })
+  }
   return uiText(smartListDef(view.id).labelKey)
 }
 

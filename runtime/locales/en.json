@@ -408,5 +408,10 @@
   "todo.sources.hide": "Hide {{p0}}",
   "todo.sources.from": "From {{p0}}",
   "todo.sources.open": "Open in {{p0}}",
-  "todo.settings.hiddenItemSourcesSetting": "Hidden plugins in the lists"
+  "todo.settings.hiddenItemSourcesSetting": "Hidden plugins in the lists",
+  "todo.view.collapseSection": "Fold {{p0}}",
+  "todo.view.expandSection": "Unfold {{p0}}",
+  "todo.sources.selected": "{{count}} plugins",
+  "todo.settings.groupsSectionCollapsedSetting": "Groups section folded",
+  "todo.settings.pluginsSectionCollapsedSetting": "Plugins section folded"
 }

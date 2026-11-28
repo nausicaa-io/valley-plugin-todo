@@ -408,5 +408,10 @@
   "todo.sources.hide": "{{p0}} ausblenden",
   "todo.sources.from": "Aus {{p0}}",
   "todo.sources.open": "In {{p0}} öffnen",
-  "todo.settings.hiddenItemSourcesSetting": "Ausgeblendete Plugins in den Listen"
+  "todo.settings.hiddenItemSourcesSetting": "Ausgeblendete Plugins in den Listen",
+  "todo.view.collapseSection": "{{p0}} zuklappen",
+  "todo.view.expandSection": "{{p0}} aufklappen",
+  "todo.sources.selected": "{{count}} Plugins",
+  "todo.settings.groupsSectionCollapsedSetting": "Bereich Gruppen zugeklappt",
+  "todo.settings.pluginsSectionCollapsedSetting": "Bereich Plugins zugeklappt"
 }

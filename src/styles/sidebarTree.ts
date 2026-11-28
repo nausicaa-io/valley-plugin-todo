@@ -305,4 +305,41 @@ export const sidebarTreeCss = `/* ── Sidebar tree ────────�
 .todo-group-nav-row.drop-before::before { top: -1px; transform: translateY(-50%); }
 .todo-group-nav-row.drop-after::before { bottom: -1px; transform: translateY(50%); }
 .todo-group-nav-row.drop-nested::before { left: 38px; }
+/* The section titles' tools (28 Nov): the fold chevron, then expand all / collapse all. */
+.todo-navigation-groups-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.todo-navigation-groups-title svg {
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+/* The Plugins section: a provider row ends in its eye, after the count. */
+.todo-navigation-plugins .todo-group-nav-row .todo-tree-row {
+  padding-right: 32px;
+}
+.todo-source-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-tertiary);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.todo-source-eye:hover { color: var(--title-color); }
+.todo-source-eye svg { width: 14px; height: 14px; }
+.todo-group-nav-row.is-hidden-source > .todo-tree-row { opacity: 0.55; }
 `

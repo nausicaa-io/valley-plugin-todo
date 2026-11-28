@@ -169,6 +169,19 @@ export function useCollapsedGroups(): [ReadonlySet<string>, (id: string) => void
   return [React.useMemo(() => new Set(ids), [ids]), toggle, setAll]
 }
 
+/** A folded sidebar section (28 Nov): `groupsSectionCollapsed` or `pluginsSectionCollapsed`, saved hidden settings. */
+export function useSectionCollapsed(key: 'groupsSectionCollapsed' | 'pluginsSectionCollapsed'): [boolean, () => void] {
+  const read = (): boolean => api?.settings.get()[key] === true
+  const [collapsed, setCollapsed] = React.useState<boolean>(read)
+  React.useEffect(() => api.settings.subscribe(() => setCollapsed(read())), [])
+  const toggle = React.useCallback((): void => {
+    const next = !read()
+    setCollapsed(next)
+    void api.settings.set(key, next)
+  }, [])
+  return [collapsed, toggle]
+}
+
 const isLocalGroup = (id: string): boolean => /^local-[a-z0-9]{1,32}$/.test(id)
 
 /**

@@ -45,6 +45,8 @@ export type TodoView =
   | { kind: 'groups'; names: string[]; includeUngrouped?: boolean }
   | { kind: 'tag'; name: string }
   | { kind: 'nogroup' }
+  /** Only the items of these plugins (`todo.itemSource` owners, 28 Nov). */
+  | { kind: 'sources'; owners: string[] }
 
 /**
  * All, not Today. Today is a *dated* list, so on a fresh realm — and for anyone
@@ -176,6 +178,7 @@ export function matchesViewScope(todo: TodoRecord, view: TodoView, today: string
     return todo.tags?.some((tag) => (tag.charCodeAt(0) === 35 ? tag.slice(1) : tag).toLowerCase() === name) === true
   }
   if (view.kind === 'nogroup') return !todo.group
+  if (view.kind === 'sources') return !!todo.source && view.owners.includes(todo.source.owner)
   switch (view.id) {
     case 'scheduled':
       return !!todo.dueDate
@@ -270,6 +273,8 @@ export function serializeView(view: TodoView): string {
       return 'nogroup'
     case 'tag':
       return `tag:${view.name}`
+    case 'sources':
+      return `sources:${encodeURIComponent(JSON.stringify(view.owners))}`
     default:
       return view.id
   }
@@ -287,6 +292,15 @@ export function parseView(raw: unknown): TodoView {
   if (typeof raw !== 'string') return DEFAULT_VIEW
   const value = raw.trim()
   if (value === 'nogroup') return { kind: 'nogroup' }
+  if (value.startsWith('sources:')) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(value.slice(8))) as unknown
+      const owners = Array.isArray(parsed) ? [...new Set(parsed.filter((owner): owner is string => typeof owner === 'string' && !!owner.trim()))] : []
+      return owners.length ? { kind: 'sources', owners } : DEFAULT_VIEW
+    } catch {
+      return DEFAULT_VIEW
+    }
+  }
   if (value.startsWith('tag:')) {
     const name = value.slice(4).trim()
     return name ? { kind: 'tag', name } : DEFAULT_VIEW

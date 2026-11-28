@@ -132,3 +132,19 @@ describe('todo.itemSource consumer', () => {
     }
   })
 })
+
+describe('the Plugins view (28 Nov)', () => {
+  it('matches only the chosen plugins and survives a restart', async () => {
+    const { matchesViewScope, parseView, serializeView } = await import('../src/model/views')
+    const quiz = toContributedTodo({ id: 'a', title: 'Week 1', date: '2026-12-01' }, ref, true)!
+    const other = toContributedTodo({ id: 'b', title: 'Other', date: '2026-12-01' }, { ...ref, owner: 'other' }, true)!
+    const own = { ...quiz, id: 'todo-1', source: undefined }
+    const view = { kind: 'sources' as const, owners: ['quiz'] }
+    expect(matchesViewScope(quiz, view)).toBe(true)
+    expect(matchesViewScope(other, view)).toBe(false)
+    expect(matchesViewScope(own, view)).toBe(false)
+    expect(parseView(serializeView({ kind: 'sources', owners: ['quiz', 'other'] }))).toEqual({ kind: 'sources', owners: ['quiz', 'other'] })
+    expect(parseView('sources:%5B%5D')).toEqual({ kind: 'smart', id: 'all' })
+    expect(parseView('sources:not-json')).toEqual({ kind: 'smart', id: 'all' })
+  })
+})

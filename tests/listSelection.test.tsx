@@ -171,7 +171,9 @@ describe('Groups list: folding and reordering', () => {
     await open()
     const head = document.querySelector('.todo-navigation-groups-head')!
     expect(head.firstElementChild).toHaveTextContent('Groups')
-    expect(head.lastElementChild).toBe(screen.getByRole('button', { name: 'Collapse all groups' }))
+    // The tools at the end: the section's fold chevron, then expand all / collapse all (28 Nov).
+    expect(head.lastElementChild?.lastElementChild).toBe(screen.getByRole('button', { name: 'Collapse all groups' }))
+    expect(head.lastElementChild?.firstElementChild).toBe(screen.getByRole('button', { name: 'Fold Groups' }))
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Collapse all groups' })) })
     expect(names()).toEqual(['Fungi', 'Wildlife', 'Rain', 'Errands', 'Home'])
     expect(store.mock.api.settings.get().collapsedGroups).toEqual(['group_fungi', 'local-aaaaaaaaaaaa'])
@@ -182,6 +184,17 @@ describe('Groups list: folding and reordering', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Expand all groups' })) })
     expect(names()).toEqual(['Fungi', '  Spores', '  Caps', 'Wildlife', 'Rain', 'Errands', '  Market', 'Home'])
     expect(store.mock.api.settings.get().collapsedGroups).toEqual([])
+  })
+
+  it('folds the whole Groups section from its title chevron and keeps it folded (28 Nov)', async () => {
+    await open()
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Fold Groups' })) })
+    expect(names()).toEqual([])
+    expect(store.mock.api.settings.get().groupsSectionCollapsed).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Collapse all groups' })).toBeNull()
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Unfold Groups' })) })
+    expect(names()).toEqual(['Fungi', '  Spores', '  Caps', 'Wildlife', 'Rain', 'Errands', '  Market', 'Home'])
+    expect(store.mock.api.settings.get().groupsSectionCollapsed).toBe(false)
   })
 
   it('puts any group anywhere at the top level in To-Do\u2019s own order, shared and To-Do-only mixed', async () => {

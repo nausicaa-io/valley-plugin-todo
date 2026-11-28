@@ -408,5 +408,10 @@
   "todo.sources.hide": "Ocultar {{p0}}",
   "todo.sources.from": "De {{p0}}",
   "todo.sources.open": "Abrir en {{p0}}",
-  "todo.settings.hiddenItemSourcesSetting": "Plugins ocultos en las listas"
+  "todo.settings.hiddenItemSourcesSetting": "Plugins ocultos en las listas",
+  "todo.view.collapseSection": "Contraer {{p0}}",
+  "todo.view.expandSection": "Desplegar {{p0}}",
+  "todo.sources.selected": "{{count}} plugins",
+  "todo.settings.groupsSectionCollapsedSetting": "Sección Grupos contraída",
+  "todo.settings.pluginsSectionCollapsedSetting": "Sección Plugins contraída"
 }
