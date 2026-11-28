@@ -1,6 +1,6 @@
 import { React, api } from '../../runtime'
 import type { TodoPriority, TodoRecord } from '../../types'
-import { PRIORITIES, formatDueLabel, isoDay } from '../../model/sort'
+import { PRIORITIES, formatDueLabel, formatShortDate, isoDay } from '../../model/sort'
 import { todoPriorityLabel, uiText } from '../../localization'
 
 /** The table's columns: ids, persisted choices and measured widths. */
@@ -50,7 +50,8 @@ const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, (ch) => (
  */
 interface MeasuredWidths { due: number; priority: number; flagged: number; mins: Record<ResizableColumn, number> }
 
-export function useMeasuredWidths(tableRef: { current: HTMLTableElement | null }): MeasuredWidths {
+/** `withSpan`: a shown task runs over several days, so Due also fits its short span ("30.11 22:00 → 01.12 02:00", 28 Nov). */
+export function useMeasuredWidths(tableRef: { current: HTMLTableElement | null }, withSpan = false): MeasuredWidths {
   const [widths, setWidths] = React.useState<MeasuredWidths>({ due: COLUMN_MIN_WIDTH.due, priority: COLUMN_MIN_WIDTH.priority, flagged: COLUMN_MIN_WIDTH.flagged, mins: { ...MIN_RESIZE_WIDTH } })
   const dateFormat = api.getState().dateFormat
   const language = api.ui.language()
@@ -65,7 +66,8 @@ export function useMeasuredWidths(tableRef: { current: HTMLTableElement | null }
     ]
     const due = Math.max(
       ...dueTexts.map((text) => measureWidth(table, 'todo-table-cell-btn is-overdue', `<span>${escapeHtml(text)}</span><span class="todo-table-time">23:59</span>`)),
-      measureWidth(table, 'todo-table-sort active', `<span>${escapeHtml(uiText('todo.table.due'))}</span><svg width="12" height="12"></svg>`)
+      measureWidth(table, 'todo-table-sort active', `<span>${escapeHtml(uiText('todo.table.due'))}</span><svg width="12" height="12"></svg>`),
+      withSpan ? measureWidth(table, 'todo-table-cell-btn is-overdue', `<span>${escapeHtml(`${formatShortDate('2030-12-28', dateFormat)} 23:59 → ${formatShortDate('2030-12-29', dateFormat)} 23:59`)}</span>`) : 0
     )
     const priority = Math.max(
       ...PRIORITY_ORDER.map((id) => measureWidth(table, 'todo-table-cell-btn', `<svg width="14" height="14"></svg><span>${escapeHtml(todoPriorityLabel(id))}</span>`)),
@@ -76,7 +78,7 @@ export function useMeasuredWidths(tableRef: { current: HTMLTableElement | null }
     const mins = Object.fromEntries(RESIZABLE.map((id) => [id, Math.max(MIN_RESIZE_WIDTH[id], header(id === 'title' ? 'todo.table.title' : COLUMN_LABEL_KEYS[id]))])) as Record<ResizableColumn, number>
     const next: MeasuredWidths = { due: Math.max(due + 10, 96), priority: Math.max(priority + 10, 72), flagged: Math.max(flagged + 10, 48), mins }
     setWidths((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
-  }, [tableRef, dateFormat, language])
+  }, [tableRef, dateFormat, language, withSpan])
   return widths
 }
 /** Until the user drags it, Tags fits the widest tag list shown, up to TAGS_MAX_WIDTH. */

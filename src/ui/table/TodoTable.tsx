@@ -1,3 +1,4 @@
+import { spanEnd } from '../../model/span'
 import { React, api, revealRequestStore } from '../../runtime'
 import type { CSSProperties, HTMLAttributes, ReactElement } from 'react'
 import type { TodoRecord } from '../../types'
@@ -91,7 +92,7 @@ export function TodoTable({ todos, groups, c, sort, onSort, resetKey, empty, sec
     }
   })
   const tableRef = React.useRef<HTMLTableElement>(null)
-  const measured = useMeasuredWidths(tableRef)
+  const measured = useMeasuredWidths(tableRef, todos.some((todo) => !!spanEnd(todo)))
   const [columnWidths, setColumnWidths] = useSetting('pageColumnWidths', normalizeColumnWidths)
   const [liveWidths, setLiveWidths] = React.useState<Partial<Record<ResizableColumn, number>>>({})
   const tagsFit = useTagsWidth(tableRef, todos)

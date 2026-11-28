@@ -10,28 +10,28 @@ import { getItemSources, onContributedTodos, setSourceHidden } from '../integrat
  */
 function SourceChoices(): ReactElement {
   const sources = React.useSyncExternalStore(onContributedTodos, getItemSources, getItemSources)
+  // The rows are the Priority filter's: the plugin's icon at the edge, its name, the eye at the end (28 Nov).
   return (
-    <div className="todo-status-filter-menu todo-column-menu">
+    <div className="todo-status-filter-menu">
       <div className="todo-table-menu-label">{uiText('todo.sources.title')}</div>
       <div className="todo-filter-divider" />
       {sources.length === 0 && <div className="todo-table-menu-label">{uiText('todo.sources.empty')}</div>}
       {sources.map((source) => {
         const label = uiText(source.hidden ? 'todo.sources.show' : 'todo.sources.hide', { p0: source.name })
         return (
-          <div key={source.providerId} className="todo-column-option" title={source.description}>
-            <button
-              type="button"
-              className="todo-column-toggle"
-              aria-pressed={!source.hidden}
-              aria-label={label}
-              title={label}
-              onClick={() => setSourceHidden(source.owner, !source.hidden)}
-            >
-              <span className="todo-status-filter-check" aria-hidden="true"><SourceGlyph icon={source.icon} /></span>
-              <span>{source.name}</span>
-              <span className="todo-status-filter-check" aria-hidden="true">{source.hidden ? <EyeOff /> : <Eye />}</span>
-            </button>
-          </div>
+          <button
+            key={source.providerId}
+            type="button"
+            className="todo-status-filter-option"
+            aria-pressed={!source.hidden}
+            aria-label={label}
+            title={source.description ? `${label} · ${source.description}` : label}
+            onClick={() => setSourceHidden(source.owner, !source.hidden)}
+          >
+            <span className="todo-status-filter-check" aria-hidden="true" style={source.hidden ? { color: 'var(--text-tertiary)' } : undefined}>{source.hidden ? <EyeOff /> : <Eye />}</span>
+            <span className="todo-status-filter-glyph"><SourceGlyph icon={source.icon} /></span>
+            <span style={source.hidden ? { color: 'var(--text-secondary)' } : undefined}>{source.name}</span>
+          </button>
         )
       })}
     </div>

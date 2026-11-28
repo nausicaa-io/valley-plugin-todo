@@ -126,6 +126,13 @@ export function formatDate(value: string, pattern = 'dd-mm-yyyy'): string {
   return value ? formatIsoDateByPattern(value, pattern) : ''
 }
 
+/** The numeric date without its year ("30.11"), for the two ends of a span in a narrow cell (28 Nov). */
+export function formatShortDate(value: string, pattern?: string): string {
+  const full = formatDate(value, pattern)
+  const year = value.slice(0, 4)
+  return full.replace(new RegExp(`[^0-9]?${year}[^0-9]?`), (match) => (match.length === year.length + 2 ? match[0] : ''))
+}
+
 /**
  * The date as a **section header** reads it — "Mon 1 Jun". Deliberately a third
  * formatter beside {@link formatDate} (numeric, for chips) and

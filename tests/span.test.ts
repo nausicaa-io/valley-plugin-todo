@@ -46,3 +46,13 @@ describe('tasks that end on a later day', () => {
     expect(whenText({ dueDate: '2026-08-10', endDate: '2026-08-12' }, day, false)).toBe('→ 08-12')
   })
 })
+
+describe('formatShortDate (28 Nov)', () => {
+  it('drops the year and its separator for a span in the table', async () => {
+    const { formatShortDate } = await import('../src/model/sort')
+    expect(formatShortDate('2026-11-30', 'dd.mm.yyyy')).toBe('30.11')
+    expect(formatShortDate('2026-11-30', 'dd-mm-yyyy')).toBe('30-11')
+    expect(formatShortDate('2026-11-30', 'yyyy-mm-dd')).toBe('11-30')
+    expect(formatShortDate('2026-11-30', 'mm/dd/yyyy')).toBe('11/30')
+  })
+})

@@ -7,7 +7,7 @@ import { groupMenuItems, openTodoContextMenu } from '../TodoMenu'
 import { memoRow, useStatusCheck, useTitleHtml, type RowEnv } from '../TodoRow'
 import { confirmDeleteTodo } from '../../data/undo'
 import { effectiveStatus } from '../../state/statusStore'
-import { formatDate, formatDueLabel } from '../../model/sort'
+import { formatDate, formatDueLabel, formatShortDate } from '../../model/sort'
 import type { TodoRowActions } from '../../state/controller'
 import { todoPriorityLabel, uiText } from '../../localization'
 import { PRIORITY_ORDER, TableColumn, TodoColumn } from './columns'
@@ -58,6 +58,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
       )
     : ''
   const overdue = !!todo.dueDate && !todo.completed && lastDay(todo) < today
+  const spanTo = spanEnd(todo)
 
   const currentRef = React.useRef(current)
   currentRef.current = current
@@ -161,12 +162,18 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
               className={`todo-table-cell-btn todo-table-due-text${overdue ? ' is-overdue' : ''}`}
               disabled={pending}
               aria-label={uiText('todo.table.editCell', { p0: uiText('todo.table.due') })}
-              title={todo.dueDate ? formatDate(todo.dueDate, dateFormat) : uiText('todo.field.dueDate')}
+              title={todo.dueDate ? (spanTo ? `${formatDate(todo.dueDate, dateFormat)}${todo.startTime ? ` ${todo.startTime}` : ''} → ${formatDate(spanTo, dateFormat)}${todo.endTime ? ` ${todo.endTime}` : ''}` : formatDate(todo.dueDate, dateFormat)) : uiText('todo.field.dueDate')}
               onClick={(event) => editIn('due', event.currentTarget, uiText('todo.field.dueDate'), () => <ScheduleEditor todo={todo} onPatch={(next) => void patch(next)} />, 272)}
             >
-              <span>{dueLabel}</span>
-              {todo.startTime && <span className="todo-table-time">{todo.startTime}</span>}
-              {spanEnd(todo) && <span className="todo-table-time">→ {formatDueLabel(spanEnd(todo)!, today, { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, env.language, dateFormat)}{todo.endTime ? ` ${todo.endTime}` : ''}</span>}
+              {/* A span reads short, both ends numeric without the year ("30.11 22:00 → 01.12 02:00"), so it fits the column (28 Nov). */}
+              {spanTo ? (
+                <span>{`${formatShortDate(todo.dueDate, dateFormat)}${todo.startTime ? ` ${todo.startTime}` : ''} → ${formatShortDate(spanTo, dateFormat)}${todo.endTime ? ` ${todo.endTime}` : ''}`}</span>
+              ) : (
+                <>
+                  <span>{dueLabel}</span>
+                  {todo.startTime && <span className="todo-table-time">{todo.startTime}</span>}
+                </>
+              )}
             </button>
           </td>
         )
