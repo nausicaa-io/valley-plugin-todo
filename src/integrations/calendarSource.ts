@@ -21,6 +21,7 @@ import { getGroups, onGroupsChanged } from '../state/groupStore'
 import { DEFAULT_VIEW, setView } from '../state/viewStore'
 import { generateId } from '../domain/ids'
 import { isTodoPriority } from '../domain/validation'
+import { spanEnd } from '../model/span'
 
 export function openTodoCalendar(todo: TodoRecord): boolean {
   const date = todo.dueDate?.slice(0, 10)
@@ -66,6 +67,7 @@ function toItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceItem | nul
     documentRef: { pluginId: api.pluginId, sourceId: 'tasks', itemId: todo.id },
     title: todo.title,
     date: todo.dueDate.slice(0, 10),
+    ...(spanEnd(todo) ? { endDate: spanEnd(todo) } : {}),
     startTime: todo.startTime,
     endTime: todo.endTime,
     completed: todo.completed,
@@ -87,6 +89,9 @@ function merge(todo: TodoRecord, patch: CalendarItemPatch): TodoRecord {
     ...todo,
     title: patch.title?.trim() || todo.title,
     dueDate: patch.date ?? todo.dueDate,
+    // Calendar sends the end with every move of a span; a patch without one
+    // keeps the task's own, which the writer carries along with a moved start.
+    endDate: 'endDate' in patch ? patch.endDate : todo.endDate,
     startTime: 'startTime' in patch ? patch.startTime : todo.startTime,
     endTime: 'endTime' in patch ? patch.endTime : todo.endTime,
     note: 'note' in patch ? patch.note ?? '' : todo.note,
@@ -267,7 +272,6 @@ export function registerCalendarSource(): () => void {
     },
 
     create: async (date, patch) => {
-      if (patch.endDate && patch.endDate !== date) return false
       const title = patch.title?.trim()
       if (!title) return false
       const now = new Date().toISOString()
@@ -277,6 +281,7 @@ export function registerCalendarSource(): () => void {
         completed: patch.completed ?? false,
         priority: asPriority(patch.priority, 'normal'),
         dueDate: date,
+        ...(patch.endDate && patch.endDate > date ? { endDate: patch.endDate } : {}),
         startTime: patch.startTime,
         endTime: patch.endTime,
         note: patch.note ?? '',
@@ -293,7 +298,6 @@ export function registerCalendarSource(): () => void {
 
     update: async (itemId, patch) => {
       const todo = await loadTodo(itemId)
-      if (todo && patch.endDate && patch.endDate !== (patch.date ?? todo.dueDate)) return false
       return todo ? updateTodo(todo.id, merge(todo, patch), todo.updatedAt) : false
     },
 

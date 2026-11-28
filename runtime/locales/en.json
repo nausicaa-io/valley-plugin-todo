@@ -112,6 +112,7 @@
   "todo.field.completed": "Completed",
   "todo.field.createdAt": "Created",
   "todo.field.dueDate": "Due date",
+  "todo.field.endDate": "End date",
   "todo.field.endTime": "End time",
   "todo.field.estimatedMinutes": "Estimated minutes",
   "todo.field.filePath": "Linked file",
@@ -397,5 +398,8 @@
   "todo.task.mapCredit": "© OpenStreetMap contributors",
   "todo.task.mapOf": "Map of {{p0}}",
   "todo.task.zoomIn": "Zoom in",
-  "todo.task.zoomOut": "Zoom out"
+  "todo.task.zoomOut": "Zoom out",
+  "todo.schedule.end": "End",
+  "todo.schedule.sameDay": "Same day",
+  "todo.schedule.start": "Start"
 }

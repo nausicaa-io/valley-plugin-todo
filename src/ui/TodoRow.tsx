@@ -32,6 +32,7 @@ import { getAllGroups } from '../state/groupStore'
 import { todoPriorityMetaLabel, uiText } from '../localization'
 import { StatusBadge } from './StatusBadge'
 import { setTodoSearch } from '../state/viewStore'
+import { lastDay, spanEnd, whenText } from '../model/span'
 
 /**
  * How many file cards a row draws before the rest become one "+N more".
@@ -282,7 +283,9 @@ export const TodoRow = memoRow(function TodoRow({
       )
     : ''
   const dueDateFull = todo.dueDate ? formatDate(todo.dueDate, env.dateFormat) : ''
-  const overdue = !!todo.dueDate && !todo.completed && todo.dueDate.slice(0, 10) < today
+  const overdue = !!todo.dueDate && !todo.completed && lastDay(todo) < today
+  const spanTo = spanEnd(todo)
+  const spanText = spanTo ? whenText(todo, (day) => formatDueLabel(day, today, { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, env.language, env.dateFormat), false) : ''
   const hasWhenLine = !!(dueLabel || todo.startTime || reminderPending || todo.group)
   const hasDetailLine = !!(statusWord || todo.priority !== 'normal' || todo.location || urlCount > 0 || showFileCount)
 
@@ -412,12 +415,12 @@ export const TodoRow = memoRow(function TodoRow({
                         )}
                       </button>
                     )}
-                    {todo.startTime && (
+                    {(todo.startTime || spanText) && (
                       <span className="todo-clock-text">
                         {/* Beside its date the time needs no glyph of its own:
                             the two read as one "when". */}
                         {!dueLabel && <span className="todo-meta-icon"><Clock /></span>}
-                        {todo.startTime}{todo.endTime ? `–${todo.endTime}` : ''}
+                        {spanText || `${todo.startTime}${todo.endTime ? `–${todo.endTime}` : ''}`}
                       </span>
                     )}
                     {reminderPending && (

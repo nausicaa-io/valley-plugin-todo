@@ -112,6 +112,7 @@
   "todo.field.completed": "Terminé",
   "todo.field.createdAt": "Créé",
   "todo.field.dueDate": "Date d'échéance",
+  "todo.field.endDate": "Date de fin",
   "todo.field.endTime": "Heure de fin",
   "todo.field.estimatedMinutes": "Minutes estimées",
   "todo.field.filePath": "Fichier lié",
@@ -397,5 +398,8 @@
   "todo.task.mapCredit": "© Contributeurs OpenStreetMap",
   "todo.task.mapOf": "Carte de {{p0}}",
   "todo.task.zoomIn": "Zoom avant",
-  "todo.task.zoomOut": "Zoom arrière"
+  "todo.task.zoomOut": "Zoom arrière",
+  "todo.schedule.end": "Fin",
+  "todo.schedule.sameDay": "Même jour",
+  "todo.schedule.start": "Début"
 }

@@ -62,7 +62,7 @@ function setup(extra = 0) {
 describe('completedAt backfill (tasks v4)', () => {
   it('declares an additive v4: one nullable column, one index, one migration from v3', () => {
     const tasks = CONFIG.datasets.find((dataset) => dataset.id === 'tasks')!
-    expect(tasks.version).toBe(4)
+    expect(tasks.version).toBeGreaterThanOrEqual(4)
     expect(tasks.columns.completedAt).toEqual({ type: 'datetime', nullable: true })
     expect(tasks.indexes).toContainEqual({ id: 'reminder', columns: ['completed', 'remindAt'] })
     const migration = CONFIG.datasetMigrations.find((entry) => entry.id === 'completed-at-v4')!
@@ -71,7 +71,7 @@ describe('completedAt backfill (tasks v4)', () => {
       { operation: 'add-column', dataset: 'tasks', column: 'completedAt', definition: { type: 'datetime', nullable: true } },
       { operation: 'create-index', dataset: 'tasks', index: { id: 'reminder', columns: ['completed', 'remindAt'] } }
     ])
-    expect(CONFIG.datasetMigrations.map((entry) => [entry.fromVersion, entry.toVersion])).toEqual([[1, 2], [2, 3], [3, 4]])
+    expect(CONFIG.datasetMigrations.map((entry) => [entry.fromVersion, entry.toVersion])).toEqual([[1, 2], [2, 3], [3, 4], [4, 5]])
   })
 
   it('keeps every saved value and fills completedAt with exactly what the history read returned', async () => {

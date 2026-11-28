@@ -112,6 +112,7 @@
   "todo.field.completed": "已完成",
   "todo.field.createdAt": "已创建",
   "todo.field.dueDate": "截止日期",
+  "todo.field.endDate": "结束日期",
   "todo.field.endTime": "结束时间",
   "todo.field.estimatedMinutes": "预计分钟数",
   "todo.field.filePath": "链接的文件",
@@ -397,5 +398,8 @@
   "todo.task.mapCredit": "© OpenStreetMap 贡献者",
   "todo.task.mapOf": "{{p0}} 的地图",
   "todo.task.zoomIn": "放大",
-  "todo.task.zoomOut": "缩小"
+  "todo.task.zoomOut": "缩小",
+  "todo.schedule.end": "结束",
+  "todo.schedule.sameDay": "同一天",
+  "todo.schedule.start": "开始"
 }

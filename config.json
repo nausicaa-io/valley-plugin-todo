@@ -59,7 +59,7 @@
     {
       "id": "tasks",
       "store": "durable",
-      "version": 4,
+      "version": 5,
       "title": "Tasks",
       "primaryKey": [
         "id"
@@ -167,6 +167,10 @@
         },
         "completedAt": {
           "type": "datetime",
+          "nullable": true
+        },
+        "endDate": {
+          "type": "text",
           "nullable": true
         }
       },
@@ -3564,6 +3568,23 @@
               "completed",
               "remindAt"
             ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-date-v5",
+      "store": "durable",
+      "fromVersion": 4,
+      "toVersion": 5,
+      "steps": [
+        {
+          "operation": "add-column",
+          "dataset": "tasks",
+          "column": "endDate",
+          "definition": {
+            "type": "text",
+            "nullable": true
           }
         }
       ]

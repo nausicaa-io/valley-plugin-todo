@@ -15,6 +15,7 @@ import { effectiveStatus, getStatusSettings, useStatusVocabulary } from '../stat
 import { useGroups } from '../state/groupStore'
 import { openLocation } from './LocationField'
 import { useSelectedTodoId } from './surfaces'
+import { lastDay, spanEnd } from '../model/span'
 
 /** The right sidebar's Task tab: the task selected in the main table. */
 export const TASK_SEGMENT_ID = 'todo.task'
@@ -230,9 +231,15 @@ export function TaskCard(): ReactElement {
     ? formatDueLabel(todo.dueDate, isoDay(new Date()), { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, api.ui.language(), dateFormat)
     : ''
   const date = todo.dueDate ? formatDate(todo.dueDate, dateFormat) : ''
+  const end = spanEnd(todo)
   const time = [todo.startTime, todo.endTime].filter(Boolean).join(' – ')
-  const when = [day, day !== date ? date : '', time].filter(Boolean).join(' · ')
-  const overdue = !!todo.dueDate && !todo.completed && todo.dueDate.slice(0, 10) < isoDay(new Date())
+  const endDay = end ? formatDueLabel(end, isoDay(new Date()), { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, api.ui.language(), dateFormat) : ''
+  const endDate = end ? formatDate(end, dateFormat) : ''
+  // A span reads from its start to its end: "Mon · 30-11-2026 · 14:00 → Wed · 02-12-2026 · 11:00".
+  const when = end
+    ? `${[day, day !== date ? date : '', todo.startTime].filter(Boolean).join(' · ')} → ${[endDay, endDay !== endDate ? endDate : '', todo.endTime].filter(Boolean).join(' · ')}`
+    : [day, day !== date ? date : '', time].filter(Boolean).join(' · ')
+  const overdue = !!todo.dueDate && !todo.completed && lastDay(todo) < isoDay(new Date())
   const reminder = todo.remindAt && !todo.reminderFiredAt ? todo.remindAt.slice(11, 16) : ''
   const files = [todo.filePath, ...(todo.attachments ?? [])].filter((path): path is string => !!path)
   return (

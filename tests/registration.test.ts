@@ -48,6 +48,27 @@ describe('todo plugin registration', () => {
 })
 
 describe('calendar item source interoperability', () => {
+  it('sends a task that spans days as one item from its start to its end, also when it began before the range', async () => {
+    const mock = createMockValleyApi({ manifest: todoManifest, datasets: todoDatasets([
+      { id: 'span', title: 'Conference', dueDate: '2026-07-30', endDate: '2026-08-02', startTime: '14:00', endTime: '11:00' },
+      { id: 'day', title: 'Dentist', dueDate: '2026-08-10', startTime: '09:00', endTime: '10:00' },
+      { id: 'before', title: 'Ended before', dueDate: '2026-07-20', endDate: '2026-07-25' }
+    ]) })
+    const disposeRuntime = initRuntime(mock.api)
+    const disposeSource = registerCalendarSource()
+    try {
+      const provider = mock.api.interop.services.providers(CALENDAR_ITEM_SOURCE_V2)[0]
+      const listed = await provider.invoke('list', [{ startDate: '2026-08-01', endDate: '2026-08-31', limit: 256 }])
+      const items = listed.ok ? (listed.value as CalendarItemSourcePage).items : []
+      expect(items.map(item => item.id)).toEqual(['span', 'day'])
+      expect(items[0]).toMatchObject({ date: '2026-07-30', endDate: '2026-08-02', startTime: '14:00', endTime: '11:00' })
+      expect(items[1].endDate).toBeUndefined()
+    } finally {
+      disposeSource()
+      disposeRuntime()
+    }
+  })
+
   it('pages only dated tasks in the requested range and rejects stale or mismatched cursors', async () => {
     const tasks: DatasetRecord[] = Array.from({ length: 300 }, (_, index) => ({ id: `task-${String(index).padStart(3, '0')}`, title: `Task ${index}`, dueDate: '2026-08-24', tags: [`tag-${index}`] }))
     const mock = createMockValleyApi({ manifest: todoManifest, datasets: todoDatasets([...tasks,
@@ -79,7 +100,7 @@ describe('calendar item source interoperability', () => {
       expect(page!.items[0].tags).toEqual(['tag-0'])
       expect(reads.some(read => read.id === 'todo.focus_sessions' || read.id === 'todo.status_history')).toBe(false)
       for (const read of reads.filter(read => read.id === 'todo.tasks')) {
-        expect(read.query?.where).toEqual({ and: [{ dueDate: { gte: range.startDate } }, { dueDate: { lt: `${range.endDate}\uffff` } }] })
+        expect(read.query?.where).toEqual({ and: [{ dueDate: { neq: '' } }, { dueDate: { lt: `${range.endDate}\uffff` } }, { or: [{ dueDate: { gte: range.startDate } }, { endDate: { gte: range.startDate } }] }] })
         expect(read.query?.limit).toBe(256)
       }
       for (const read of reads.filter(read => read.id.startsWith('todo.task_'))) {
@@ -91,7 +112,8 @@ describe('calendar item source interoperability', () => {
       await dataset('todo.tasks').update({ id: 'task-299' }, { title: 'Updated' })
       expect(await provider.invoke('list', [{ ...range, cursor: page!.cursor }])).toMatchObject({ ok: false, error: { message: expect.stringContaining('stale') } })
       expect(await provider.invoke('list', [{ ...range, limit: 257 }])).toMatchObject({ ok: false })
-      expect(await provider.invoke('update', ['task-000', { date: '2026-08-24', endDate: '2026-08-25' }])).toMatchObject({ ok: true, value: false })
+      expect(await provider.invoke('update', ['task-000', { date: '2026-08-24', endDate: '2026-08-25' }])).toMatchObject({ ok: true, value: true })
+      expect((await dataset('todo.tasks').read({ id: 'task-000' })).value).toMatchObject({ dueDate: '2026-08-24', endDate: '2026-08-25' })
     } finally { dispose?.() }
   })
 

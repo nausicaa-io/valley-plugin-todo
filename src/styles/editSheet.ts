@@ -151,8 +151,17 @@ export const editSheetCss = `/* ── Edit sheet: one column, title, notes, the
 .todo-sheet .todo-detail-url-card .todo-detail-url-open > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todo-detail-footer > .todo-sheet-delete { margin-right: auto; }
 .todo-detail-footer > .todo-sheet-cancel { margin-left: 0; }
-.todo-sheet-times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.todo-cell-editor > [data-plugin-widget], .todo-sheet-times > [data-plugin-widget] { width: 100% !important; }
+/* Start | End above the calendar panel: each side's day (a tab choosing which day the panel picks) over its time. */
+.todo-schedule-ends { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+.todo-schedule-ends > [data-plugin-widget] { width: 100% !important; }
+.todo-schedule-side { display: flex; align-items: baseline; gap: 6px; min-width: 0; height: 26px; padding: 0 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; }
+.todo-schedule-side:hover:not(:disabled) { background: var(--hover-bg); }
+.todo-schedule-side[aria-selected="true"] { background: var(--accent-tint-bg); color: var(--title-color); }
+.todo-schedule-side:disabled { opacity: 0.5; cursor: default; }
+.todo-schedule-side-label { align-self: center; font-size: var(--smaller-font-size); color: var(--text-tertiary); }
+.todo-schedule-side[aria-selected="true"] .todo-schedule-side-label { color: inherit; }
+.todo-schedule-side-day { align-self: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-medium); }
+.todo-cell-editor > [data-plugin-widget] { width: 100% !important; }
 
 /* ── Attachment cards ──────────────────────────────────────────────────────
    The one place a box is right: an attachment is a discrete object, not a row

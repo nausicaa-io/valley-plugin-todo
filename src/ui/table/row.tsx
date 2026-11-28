@@ -11,7 +11,9 @@ import { formatDate, formatDueLabel } from '../../model/sort'
 import type { TodoRowActions } from '../../state/controller'
 import { todoPriorityLabel, uiText } from '../../localization'
 import { PRIORITY_ORDER, TableColumn, TodoColumn } from './columns'
-import { DueEditor, GroupPill, LocationEditor, NotesEditor, PriorityIcon, TagsEditor, notePreview } from './cells'
+import { GroupPill, LocationEditor, NotesEditor, PriorityIcon, TagsEditor, notePreview } from './cells'
+import { ScheduleEditor } from '../ScheduleEditor'
+import { lastDay, spanEnd } from '../../model/span'
 
 const ROW_CONTROLS = 'input, button, a, textarea, [contenteditable="true"]'
 
@@ -53,7 +55,7 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
         dateFormat
       )
     : ''
-  const overdue = !!todo.dueDate && !todo.completed && todo.dueDate.slice(0, 10) < today
+  const overdue = !!todo.dueDate && !todo.completed && lastDay(todo) < today
 
   const currentRef = React.useRef(current)
   currentRef.current = current
@@ -156,10 +158,11 @@ export const TableRow = memoRow(function TableRow({ todo, groups, columns, actio
               disabled={pending}
               aria-label={uiText('todo.table.editCell', { p0: uiText('todo.table.due') })}
               title={todo.dueDate ? formatDate(todo.dueDate, dateFormat) : uiText('todo.field.dueDate')}
-              onClick={(event) => editIn('due', event.currentTarget, uiText('todo.field.dueDate'), () => <DueEditor todo={todo} onPatch={(next) => void patch(next)} />, 272)}
+              onClick={(event) => editIn('due', event.currentTarget, uiText('todo.field.dueDate'), () => <ScheduleEditor todo={todo} onPatch={(next) => void patch(next)} />, 272)}
             >
               <span>{dueLabel}</span>
               {todo.startTime && <span className="todo-table-time">{todo.startTime}</span>}
+              {spanEnd(todo) && <span className="todo-table-time">→ {formatDueLabel(spanEnd(todo)!, today, { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, env.language, dateFormat)}{todo.endTime ? ` ${todo.endTime}` : ''}</span>}
             </button>
           </td>
         )

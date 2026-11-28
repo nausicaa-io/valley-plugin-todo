@@ -7,6 +7,7 @@ import type { TodoRecord } from '../types'
 import { ATTACHMENTS_DATASET, LINKS_DATASET, queryAll, SESSIONS_DATASET, STATUS_HISTORY_DATASET, TAGS_DATASET, TASKS_DATASET } from './datasets'
 import { isClockTime, validReminderOffsets } from './validation'
 import type { DocumentRevision } from './rpc'
+import { followSpan } from '../model/span'
 
 type OwnerApi = Pick<ValleyPluginApi, 'data' | 'pluginId'> & { settings?: Pick<ValleyPluginApi['settings'], 'get'> } & { documents: Pick<ValleyPluginApi['documents'], 'read' | 'update'> }
 type Revision = DocumentRevision
@@ -69,7 +70,7 @@ export function createTodoDomain(owner: OwnerApi, publish: TodoEventSink = async
     if (!baseline || !current || (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt)) return { ok: false }
     if (!record.title?.trim()) throw new Error('A task title cannot be empty.')
     const from = effectiveStatus(current)
-    const next = normalizeTodoRecord({ ...record, id, history: record.history === undefined ? current.history : record.history })
+    const next = normalizeTodoRecord({ ...followSpan(current, record), id, history: record.history === undefined ? current.history : record.history })
     const to = effectiveStatus(next)
     const statusHistory = options.exactStatusHistory ? [...(next.statusHistory ?? [])] : [...(current.statusHistory ?? [])]
     if (!options.exactStatusHistory && from !== to) statusHistory.push({ from, to, changedAt: new Date().toISOString() })

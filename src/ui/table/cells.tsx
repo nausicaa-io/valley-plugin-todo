@@ -24,37 +24,6 @@ export function GroupPill({ name, groups }: { name: string; groups: TodoGroup[] 
   )
 }
 
-/** Date and start time of one task, edited in place from its Due cell. */
-export function DueEditor({ todo, onPatch }: { todo: TodoRecord; onPatch: (patch: Partial<TodoRecord>) => void }): ReactElement {
-  const [date, setDate] = React.useState(todo.dueDate?.slice(0, 10) ?? '')
-  const [time, setTime] = React.useState(todo.startTime ?? '')
-  const { DateTimePicker, TimeField } = api.ui.settings
-  return (
-    <div className="todo-cell-editor">
-      <DateTimePicker
-        mode="date"
-        value={date}
-        ariaLabel={uiText('todo.field.dueDate')}
-        autoFocus
-        onChange={(value) => {
-          setDate(value)
-          if (!value) setTime('')
-          onPatch(value ? { dueDate: value } : { dueDate: '', startTime: undefined, endTime: undefined })
-        }}
-      />
-      <TimeField
-        value={time}
-        disabled={!date}
-        ariaLabel={uiText('todo.field.startTime')}
-        onChange={(value) => {
-          setTime(value)
-          onPatch({ startTime: value || undefined })
-        }}
-      />
-    </div>
-  )
-}
-
 /** Notes as plain text; saved when the box closes or on ⌘/Ctrl+Enter. */
 export function NotesEditor({ initial, onInput, onDone }: { initial: string; onInput: (value: string) => void; onDone: () => void }): ReactElement {
   return (

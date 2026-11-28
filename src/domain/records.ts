@@ -9,6 +9,7 @@ import type { TodoPriority, TodoRecord, TodoSession, TodoStatusChange } from '..
 
 import { ATTACHMENTS_DATASET, LINKS_DATASET, SESSIONS_DATASET, STATUS_HISTORY_DATASET, TAGS_DATASET } from './datasets'
 import { isTodoPriority } from './validation'
+import { normalizeSpan } from '../model/span'
 // ── value coercion ──────────────────────────────────────────────────────────
 
 function asBool(value: unknown): boolean {
@@ -112,12 +113,13 @@ export function normalizeTodoRecord(input: DataRecord | Partial<TodoRecord>): To
   const history = normalizeHistory(record.history)
   const statusHistory = normalizeStatusHistory(record.statusHistory)
   const status = parseStoredStatus(isCustomStatusId(record.customStatus) ? record.customStatus : record.status)
-  return {
+  return normalizeSpan({
     id,
     title: asString(record.title).trim(),
     completed: asBool(record.completed) || status === 'completed' || status === 'canceled',
     priority: asPriority(record.priority),
     dueDate: asString(record.dueDate),
+    endDate: asString(record.endDate) || undefined,
     reminderOffsets: Array.isArray(record.reminderOffsets) ? record.reminderOffsets as number[] : undefined,
     reminderTime: asTime(record.reminderTime),
     startTime: asTime(record.startTime),
@@ -142,7 +144,7 @@ export function normalizeTodoRecord(input: DataRecord | Partial<TodoRecord>): To
     reminderFiredAt: asString(record.reminderFiredAt) || undefined,
     createdAt,
     updatedAt: asString(record.updatedAt, createdAt)
-  }
+  })
 }
 
 /** Drop empty optional fields so persisted records stay tidy. */
@@ -162,6 +164,7 @@ export function taskRow(record: TodoRecord): DatasetRecord {
     completed: record.completed,
     priority: record.priority,
     dueDate: record.dueDate,
+    endDate: record.endDate ?? null,
     reminderOffsets: record.reminderOffsets ?? null,
     reminderTime: record.reminderTime ?? null,
     startTime: record.startTime ?? null,

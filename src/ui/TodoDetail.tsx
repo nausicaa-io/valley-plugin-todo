@@ -23,6 +23,8 @@ import { PRIORITIES } from '../model/sort'
 import { effectiveStatus, statusDef } from '../state/statusStore'
 import type { TodoListController } from '../state/controller'
 import { todoPriorityLabel, todoStatusLabel, uiText } from '../localization'
+import { ScheduleEditor } from './ScheduleEditor'
+import { lastDay, whenText } from '../model/span'
 
 interface DetailProps {
   todoId: string
@@ -238,6 +240,7 @@ const TodoDetail = ({ todoId, c, close }: DetailProps): ReactElement | null => {
         completed: original.completed,
         priority: original.priority,
         dueDate: original.dueDate,
+        endDate: original.endDate,
         startTime: original.startTime,
         endTime: original.endTime,
         group: original.group,
@@ -253,9 +256,7 @@ const TodoDetail = ({ todoId, c, close }: DetailProps): ReactElement | null => {
   }
   const status = effectiveStatus(todo)
   const today = isoDay()
-  const dueLabel = todo.dueDate
-    ? `${formatDueLabel(todo.dueDate.slice(0, 10), today, { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, api.ui.language(), api.getState().dateFormat)}${todo.startTime ? ` · ${todo.startTime}${todo.endTime ? `–${todo.endTime}` : ''}` : ''}`
-    : ''
+  const dueLabel = whenText(todo, (day) => formatDueLabel(day, today, { today: uiText('todo.due.today'), tomorrow: uiText('todo.due.tomorrow'), yesterday: uiText('todo.due.yesterday') }, api.ui.language(), api.getState().dateFormat))
   const popover = (anchor: HTMLElement, label: string, render: () => ReactElement, width = 300): void => {
     void api.ui.openPopover(render, { anchor, align: 'start', gap: 4 }, { className: 'todo-cell-popover', ariaLabel: label, width })
   }
@@ -351,7 +352,7 @@ const TodoDetail = ({ todoId, c, close }: DetailProps): ReactElement | null => {
           {chip('status', <TodoStatusGlyph status={status === 'open' ? null : status} dotCls={statusDef(status).cls} />, status === 'open' ? '' : todoStatusLabel(status), uiText('auto.bae7d5be7082'),
             (anchor) => openStatusMenu(anchor, todo, (next) => patch(next)))}
           {chip('due', <CalendarDays />, dueLabel, uiText('todo.sheet.date'),
-            (anchor) => popover(anchor, uiText('todo.edit.schedule'), () => <ScheduleEditor todo={todo} onPatch={patch} />, 280), todo.dueDate && todo.dueDate.slice(0, 10) < today && !todo.completed ? 'is-overdue' : '')}
+            (anchor) => popover(anchor, uiText('todo.edit.schedule'), () => <ScheduleEditor todo={todo} onPatch={patch} />, 280), todo.dueDate && lastDay(todo) < today && !todo.completed ? 'is-overdue' : '')}
           {chip('group', <span className="todo-sheet-dot" style={todo.group ? { background: paletteCssValue(groupColorFor(todo.group, groups)) } : undefined} />, todo.group ?? '', uiText('todo.edit.group'),
             (anchor) => void api.ui.openMenu([
               { label: uiText('todo.chip.noGroup'), type: 'radio' as const, checked: !todo.group, onSelect: () => patch({ group: undefined }) },
@@ -485,33 +486,6 @@ const TodoDetail = ({ todoId, c, close }: DetailProps): ReactElement | null => {
         </div>
       </div>
     </api.ui.Modal>
-  )
-}
-
-/** Due date with an optional start and end time, all drawn inside the popover. */
-function ScheduleEditor({ todo, onPatch }: { todo: TodoRecord; onPatch: (patch: Partial<TodoRecord>) => void }): ReactElement {
-  const [date, setDate] = React.useState(todo.dueDate?.slice(0, 10) ?? '')
-  const [start, setStart] = React.useState(todo.startTime ?? '')
-  const [end, setEnd] = React.useState(todo.endTime ?? '')
-  const { DateTimePicker, TimeField } = api.ui.settings
-  return (
-    <div className="todo-cell-editor">
-      <DateTimePicker
-        mode="date"
-        value={date}
-        ariaLabel={uiText('todo.field.dueDate')}
-        autoFocus
-        onChange={(value) => {
-          setDate(value)
-          if (!value) { setStart(''); setEnd('') }
-          onPatch(value ? { dueDate: value } : { dueDate: '', startTime: undefined, endTime: undefined })
-        }}
-      />
-      <div className="todo-sheet-times">
-        <TimeField value={start} disabled={!date} ariaLabel={uiText('auto.88d8206d586a')} placeholder={uiText('auto.88d8206d586a')} onChange={(value) => { setStart(value); onPatch({ startTime: value || undefined, ...(value ? {} : { endTime: undefined }) }); if (!value) setEnd('') }} />
-        <TimeField value={end} disabled={!start} ariaLabel={uiText('auto.cd7800da7f4f')} placeholder={uiText('auto.cd7800da7f4f')} onChange={(value) => { if (value && start && value <= start) { setEnd(end); return } setEnd(value); onPatch({ endTime: value || undefined }) }} />
-      </div>
-    </div>
   )
 }
 

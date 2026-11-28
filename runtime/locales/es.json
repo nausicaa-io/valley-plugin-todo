@@ -112,6 +112,7 @@
   "todo.field.completed": "Completado",
   "todo.field.createdAt": "Creado",
   "todo.field.dueDate": "Fecha de vencimiento",
+  "todo.field.endDate": "Fecha de fin",
   "todo.field.endTime": "Hora de finalización",
   "todo.field.estimatedMinutes": "Minutos estimados",
   "todo.field.filePath": "Archivo vinculado",
@@ -397,5 +398,8 @@
   "todo.task.mapCredit": "© Colaboradores de OpenStreetMap",
   "todo.task.mapOf": "Mapa de {{p0}}",
   "todo.task.zoomIn": "Acercar",
-  "todo.task.zoomOut": "Alejar"
+  "todo.task.zoomOut": "Alejar",
+  "todo.schedule.end": "Fin",
+  "todo.schedule.sameDay": "Mismo día",
+  "todo.schedule.start": "Inicio"
 }

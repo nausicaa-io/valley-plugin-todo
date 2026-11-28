@@ -10,6 +10,7 @@ import { getSharedTodos, onSharedTodos, setSharedTodos } from './sharedTodos'
 import { newTodo } from '../model/draft'
 import { usePendingIds } from './hooks'
 import { sortTodos, type SortDir, type SortField } from '../model/sort'
+import { followSpan, normalizeSpan } from '../model/span'
 
 /**
  * Shared list state + mutation flow for every todo surface (sidebar panels and
@@ -210,7 +211,7 @@ export function useTodoListController(sortField: SortField, sortDir: SortDir, su
       if (isPending(id)) return false
       const current = getSharedTodos().find((t) => t.id === id)
       if (!current) return false
-      const next = { ...current, ...patch, updatedAt: new Date().toISOString() }
+      const next = normalizeSpan(followSpan(current, { ...current, ...patch, updatedAt: new Date().toISOString() }))
       setPending(id, true)
       setSharedTodos(getSharedTodos().map((t) => (t.id === id ? next : t)))
       try {

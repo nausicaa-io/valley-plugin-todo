@@ -213,7 +213,8 @@ export function loadCalendarTodoPage(startDate: string, endDate: string, limit: 
   return coalescedRead(scope, 'calendarPage', CALENDAR_DATASETS, JSON.stringify([startDate, endDate, limit, cursor]), async () => {
     scope.assertActive()
     const page = await scope.api.data.dataset(TASKS_DATASET).query({
-      where: { and: [{ dueDate: { gte: startDate } }, { dueDate: { lt: `${endDate}\uffff` } }] },
+      // A task that starts before the range but ends inside it overlaps it too.
+      where: { and: [{ dueDate: { neq: '' } }, { dueDate: { lt: `${endDate}\uffff` } }, { or: [{ dueDate: { gte: startDate } }, { endDate: { gte: startDate } }] }] },
       orderBy: [{ field: 'dueDate', direction: 'asc' }, { field: 'id', direction: 'asc' }],
       limit,
       cursor

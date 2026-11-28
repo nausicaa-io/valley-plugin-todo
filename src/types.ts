@@ -21,6 +21,8 @@ export type CustomStatusId = `custom-${string}`
 export type TodoStatus = BuiltinTodoStatus | CustomStatusId
 export type TodoStatusChange = Omit<SdkTodoStatusChange, 'from' | 'to'> & { from: TodoStatus; to: TodoStatus }
 export type TodoRecord = Omit<SdkTodoRecord, 'status' | 'statusHistory'> & {
+  /** Inclusive last day, `YYYY-MM-DD`, of a task that ends on a later day than `dueDate`; absent for a one-day task. */
+  endDate?: string
   status?: TodoStatus
   statusHistory?: TodoStatusChange[]
 }

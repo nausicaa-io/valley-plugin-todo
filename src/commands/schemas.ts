@@ -18,6 +18,10 @@ const todoResult = {
       "type": "string",
       "maxLength": 65536
     },
+    "endDate": {
+      "type": "string",
+      "maxLength": 65536
+    },
     "startTime": {
       "type": "string",
       "maxLength": 65536
@@ -233,7 +237,7 @@ export const todoResults: Record<string, Record<string, unknown>> = {
 
 export const fieldText = { type: 'string' }
 export const todoValuesSchema = { type: 'object', additionalProperties: false, properties: {
-  ...Object.fromEntries(['title', 'dueDate', 'startTime', 'endTime', 'note', 'filePath', 'group', 'remindAt'].map((key) => [key, fieldText])),
+  ...Object.fromEntries(['title', 'dueDate', 'endDate', 'startTime', 'endTime', 'note', 'filePath', 'group', 'remindAt'].map((key) => [key, fieldText])),
   priority: { type: 'string', enum: PRIORITIES }, status: { type: 'string', maxLength: 64 },
   flagged: { type: 'boolean' }, completed: { type: 'boolean' },
   ...Object.fromEntries(['tags', 'urls', 'attachments'].map((key) => [key, { type: 'array', items: fieldText }])),
@@ -261,6 +265,7 @@ export function parseTodoValues(raw: unknown): Partial<TodoRecord> {
   if (values.priority !== undefined && !PRIORITIES.includes(values.priority as TodoPriority)) throw new Error('Invalid priority.')
   if (values.status !== undefined && !activeStatuses().includes(values.status as TodoStatus)) throw new Error('This task status is disabled.')
   for (const key of ['startTime', 'endTime']) if (values[key] && !isClockTime(String(values[key]))) throw new Error('Invalid task time.')
+  if (values.endDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(values.endDate))) throw new Error('Invalid task end date.')
   if (values.remindAt && !/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3]):[0-5]\d)?$/.test(String(values.remindAt))) throw new Error('Invalid reminder date.')
   return values as Partial<TodoRecord>
 }
