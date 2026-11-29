@@ -170,6 +170,8 @@ describe('moving a listed item (todo.itemSource 1.1.0)', () => {
       const listed = await calendar.invoke('list', [{ startDate: '2026-12-01', endDate: '2026-12-31', limit: 256 }])
       const page = listed.ok ? listed.value as CalendarItemSourcePage : null
       expect(page?.items.map((item) => [item.id, item.readOnly])).toEqual([['ext:todo:d1', false], ['ext:todo:r1', false], ['ext:todo:f1', true]])
+      // Calendar learns which times each can store: a day, or a start and end (29 Nov).
+      expect(page?.items.map((item) => (item as { editableTimes?: string }).editableTimes)).toEqual(['day', 'range', undefined])
 
       // A span dragged two days on: both ends move.
       expect(await calendar.invoke('update', ['ext:todo:r1', { date: '2026-12-10', endDate: '2026-12-12', startTime: '09:00', endTime: '12:00' }])).toMatchObject({ ok: true, value: true })

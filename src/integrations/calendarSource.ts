@@ -99,8 +99,12 @@ function sourceIconUri(icon: { viewBox: string; path: string } | undefined): str
  * provider can write its time (`schedule`, 28 Nov); the change goes to the
  * provider's `update`, never into To-Do's own tasks.
  */
+/** The times Calendar may change on a forwarded item (29 Nov), read by Calendar 3.3.43+: `start` hides a block's end edge. */
+const EDITABLE_TIMES = { date: 'day', datetime: 'start', range: 'range' } as const
+
 function toForwardedItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceItem {
-  return {
+  const schedule = todo.source?.schedule
+  const item: CalendarSourceItem & { editableTimes?: 'day' | 'start' | 'range' } = {
     icon: sourceIconUri(todo.source?.icon),
     id: todo.id,
     title: todo.title,
@@ -111,8 +115,10 @@ function toForwardedItem(todo: TodoRecord, groups: TodoGroup[]): CalendarSourceI
     ...(todo.source?.completable ? { completed: todo.completed } : {}),
     ...(todo.note ? { note: todo.note } : {}),
     ...(todo.group ? { group: todo.group, color: groupColorFor(todo.group, groups) } : {}),
-    readOnly: !todo.source?.schedule
+    readOnly: !schedule,
+    ...(schedule ? { editableTimes: EDITABLE_TIMES[schedule] } : {})
   }
+  return item
 }
 
 /** The forwarded items that overlap `startDate`…`endDate`. */
