@@ -415,5 +415,13 @@
   "todo.settings.groupsSectionCollapsedSetting": "Groups section folded",
   "todo.settings.pluginsSectionCollapsedSetting": "Plugins section folded",
   "todo.sources.only": "Only {{p0}}",
-  "todo.sources.openInCalendar": "Open in Calendar"
+  "todo.sources.openInCalendar": "Open in Calendar",
+  "todo.settings.section.plugins": "Plugins",
+  "todo.plugins.description": "Choose which plugin items appear in To-Do. These sources add dated items from other plugins alongside your tasks.",
+  "todo.plugins.empty": "No plugin lists items in To-Do.",
+  "todo.plugins.version": "Version:",
+  "todo.plugins.by": "By",
+  "todo.plugins.enable": "Show {{p0}} in To-Do",
+  "todo.plugins.disable": "Hide {{p0}} in To-Do",
+  "todo.plugins.configure": "Configure {{p0}}"
 }

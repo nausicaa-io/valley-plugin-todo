@@ -415,5 +415,13 @@
   "todo.settings.groupsSectionCollapsedSetting": "Section Groupes repliée",
   "todo.settings.pluginsSectionCollapsedSetting": "Section Plugins repliée",
   "todo.sources.only": "Seulement {{p0}}",
-  "todo.sources.openInCalendar": "Ouvrir dans Calendrier"
+  "todo.sources.openInCalendar": "Ouvrir dans Calendrier",
+  "todo.settings.section.plugins": "Plugins",
+  "todo.plugins.description": "Choisissez quels éléments de plugins apparaissent dans To-Do. Ces sources ajoutent des éléments datés d’autres plugins à côté de vos tâches.",
+  "todo.plugins.empty": "Aucun plugin n’affiche d’éléments dans To-Do.",
+  "todo.plugins.version": "Version :",
+  "todo.plugins.by": "Par",
+  "todo.plugins.enable": "Afficher {{p0}} dans To-Do",
+  "todo.plugins.disable": "Masquer {{p0}} dans To-Do",
+  "todo.plugins.configure": "Configurer {{p0}}"
 }

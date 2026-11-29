@@ -138,4 +138,21 @@ button.todo-settings-handle:active { cursor: grabbing; }
   border: 0;
 }
 
+/* Settings → To-Do → Plugins (29 Nov), like Calendar's Plugins page: a bordered description, then the plugin cards. */
+.todo-plugins-intro {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--container-color-alt);
+  color: var(--text-secondary);
+  font-size: var(--smaller-font-size);
+  line-height: 1.5;
+}
+.todo-plugins-intro p { margin: 0; }
+.todo-plugins-settings .settings-plugin-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 `

@@ -415,5 +415,13 @@
   "todo.settings.groupsSectionCollapsedSetting": "分组区域已折叠",
   "todo.settings.pluginsSectionCollapsedSetting": "插件区域已折叠",
   "todo.sources.only": "仅 {{p0}}",
-  "todo.sources.openInCalendar": "在日历中打开"
+  "todo.sources.openInCalendar": "在日历中打开",
+  "todo.settings.section.plugins": "插件",
+  "todo.plugins.description": "选择哪些插件条目显示在待办中。这些来源会在你的任务旁添加来自其他插件的带日期条目。",
+  "todo.plugins.empty": "没有插件在待办中列出条目。",
+  "todo.plugins.version": "版本：",
+  "todo.plugins.by": "作者",
+  "todo.plugins.enable": "在待办中显示 {{p0}}",
+  "todo.plugins.disable": "在待办中隐藏 {{p0}}",
+  "todo.plugins.configure": "配置 {{p0}}"
 }

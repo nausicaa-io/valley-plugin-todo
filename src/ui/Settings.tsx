@@ -11,6 +11,7 @@ import type { DateBreakdown } from '../model/sections'
 import { SmartListsSettings } from './settings/SmartLists'
 import { StatusesSettings } from './settings/Statuses'
 import { GroupsSettings } from './settings/Groups'
+import { PluginsSettings } from './settings/Plugins'
 
 function GeneralSettings(): ReactElement {
   const { Row, Section, SelectField } = api.ui.settings
@@ -45,5 +46,6 @@ function GeneralSettings(): ReactElement {
 export function Settings({ section }: { section?: string }): ReactElement {
   if (section === 'lists') return <><SmartListsSettings /><StatusesSettings /></>
   if (section === 'groups') return <GroupsSettings />
+  if (section === 'plugins') return <PluginsSettings />
   return <GeneralSettings />
 }

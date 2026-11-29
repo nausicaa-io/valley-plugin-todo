@@ -415,5 +415,13 @@
   "todo.settings.groupsSectionCollapsedSetting": "Bereich Gruppen zugeklappt",
   "todo.settings.pluginsSectionCollapsedSetting": "Bereich Plugins zugeklappt",
   "todo.sources.only": "Nur {{p0}}",
-  "todo.sources.openInCalendar": "Im Kalender öffnen"
+  "todo.sources.openInCalendar": "Im Kalender öffnen",
+  "todo.settings.section.plugins": "Plugins",
+  "todo.plugins.description": "Wähle, welche Plugin-Einträge in To-Do erscheinen. Diese Quellen fügen datierte Einträge aus anderen Plugins neben deinen Aufgaben hinzu.",
+  "todo.plugins.empty": "Kein Plugin zeigt Einträge in To-Do.",
+  "todo.plugins.version": "Version:",
+  "todo.plugins.by": "Von",
+  "todo.plugins.enable": "{{p0}} in To-Do einblenden",
+  "todo.plugins.disable": "{{p0}} in To-Do ausblenden",
+  "todo.plugins.configure": "{{p0}} konfigurieren"
 }
