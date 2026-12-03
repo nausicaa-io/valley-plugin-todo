@@ -237,8 +237,7 @@ export const sidebarTreeCss = `/* ── Sidebar tree ────────�
 
 
 /* A subgroup sits indented under its group, in My Lists and the group filter. */
-.todo-tree-row.todo-subgroup .todo-tree-dot,
-.todo-group-filter-row.todo-subgroup .todo-tree-dot {
+.todo-tree-row.todo-subgroup .todo-tree-dot {
   margin-left: 14px;
 }
 

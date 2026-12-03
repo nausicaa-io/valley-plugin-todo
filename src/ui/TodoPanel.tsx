@@ -90,7 +90,7 @@ export const TodoPanel = (): ReactElement => {
   const view = useShownView()
   const [search, setSearch] = useTodoSearch()
   const [showCompleted] = useShowCompleted()
-  const [presentation, patchPresentation] = usePanelPresentation('todo')
+  const [presentation, patchPresentation] = usePanelPresentation()
   const { sortField, sortDir, compact } = presentation
   const [statusFilter, setStatusFilter] = useStatusFilter()
   const statusDefs = useStatusVocabulary()

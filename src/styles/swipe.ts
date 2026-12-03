@@ -21,12 +21,6 @@ export const swipeCss = `/* ── Swipe ─────────────
   background: var(--container-color);
 }
 
-/* Only attachment-linked task surfaces become true black in the dark theme.
-   The panel canvas, left sidebar, other themes, and main workspace are untouched. */
-[data-theme='dark'] .note-tasks-panel .todo-swipe-surface {
-  background: #000;
-}
-
 /* Only a row that is actually moving gets promoted — a whole list of permanently
    layered rows costs memory for nothing. There is deliberately no transition on
    the transform: the settle is a JS spring seeded with the release velocity, and

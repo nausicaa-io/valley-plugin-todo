@@ -4,9 +4,8 @@
  * the core ⌘Z stack via `api.undo`; the optional calendar day-filter consumes
  * only the mounted right-sidebar Calendar's SDK shared-context selection.
  *
- * Three views: `todo.panel` (left_sidebar — the task browser, grouped into the
- * user's lists), `todo.page` (main_workspace — the full task-manager page) and
- * `todo.file` (right_sidebar — structured todos linked to the active attachment).
+ * Two views: `todo.panel` (left_sidebar — the task browser, grouped into the
+ * user's lists) and `todo.page` (main_workspace — the full task-manager page).
  */
 import { AGENT_TOOL_PROVIDER_V1, CALENDAR_ITEM_SOURCE_V2, type ValleyPluginApi, type ValleyPluginModule } from '@valley/plugin-sdk'
 import { initRuntime } from './runtime'
@@ -17,7 +16,6 @@ import { registerCalendarSource } from './integrations/calendarSource'
 import { startItemSources } from './integrations/itemSources'
 import { registerSearchCard } from './ui/searchCard'
 import { AllPanel } from './ui/TodoPanel'
-import { NoteTasksPanel } from './ui/NoteTasksPanel'
 import { Page } from './ui/Page'
 import { Settings } from './ui/Settings'
 import { startReminders } from './integrations/reminderClicks'
@@ -51,7 +49,6 @@ export function register(api: ValleyPluginApi): () => void {
     applyTodoVisibleState(state)
   })
   api.registerView('todo.panel', AllPanel)
-  api.registerView('todo.file', NoteTasksPanel)
   api.registerView('todo.page', Page)
   api.registerView('todo.settings', Settings)
 

@@ -73,6 +73,7 @@
 
 ### Right sidebar
 
+- To-Do has no right-sidebar panel of its own (3 Dec): the list of to-dos linked to the open note or file (`todo.file`) is removed completely, with its settings, texts and styles. Never bring back a `right_sidebar` slot; only the Properties tabs below remain, and only for To-Do's own page.
 - Properties has three tabs: Info, Task and Groups (Task since 17 Nov; Info and Groups since 14 Nov).
 - Task (`todo.task`, Remix `RiCheckboxCircleFill` as a data-URI icon) shows the row selected in the main table, read-only, in this order: bold title, date and time, note as written, then status, priority, the flag as its icon alone (never the word) and the group, then the address as the link that opens the place (no separate "Show on map" link), the map, tags, links and, last, the attachments.
 - The map is To-Do's own: OpenStreetMap tiles read by the backend through `api.network` (`map.tile`, host `tile.openstreetmap.org` in `config.json` permissions, a User-Agent that names the plugin; CARTO raster tiles answer with an "API key required" watermark), dimmed by a CSS filter in Dark, dragged to pan, zoomed with + and − and a pinch while the plain wheel scrolls the sidebar, credited "© OpenStreetMap contributors".

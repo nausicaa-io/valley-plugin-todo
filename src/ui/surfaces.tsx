@@ -240,7 +240,7 @@ async function inspectTask({ subject }: MetadataPanelSegmentContext): Promise<Pl
 }
 
 export function registerTodoSurfaces(pluginApi: ValleyPluginApi): () => void {
-  const surfaces = ['main_workspace', 'left_sidebar', 'right_sidebar'] as const
+  const surfaces = ['main_workspace', 'left_sidebar'] as const
   const offs = surfaces.map((surface) => provideBookmarkSurface(pluginApi, {
     id: `todo.${surface}`, surface, getSnapshot: (instanceId) => snapshot(surface, instanceId), subscribe, restore: (value, instanceId, options) => restore(value, surface, options?.background, instanceId)
   }, { stateSchema: bookmarkStateSchema, itemStateSchema: { ...bookmarkStateSchema, required: [...bookmarkStateSchema.required, "todoId"] }, description: (snapshot, item) => typeof snapshot.view.path === 'string' && snapshot.view.path ? snapshot.view.path : uiText(item ? 'bookmark.item' : 'bookmark.view') }))

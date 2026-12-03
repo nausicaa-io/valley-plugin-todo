@@ -29,15 +29,11 @@
   ],
   "uiSlots": {
     "left_sidebar": "todo.panel",
-    "right_sidebar": "todo.file",
     "main_workspace": "todo.page"
   },
   "slotDefaults": {
     "left_sidebar": {
       "order": 10
-    },
-    "right_sidebar": {
-      "order": 70
     }
   },
   "settingsView": "todo.settings",
@@ -4093,79 +4089,6 @@
           "additionalProperties": false
         },
         "labelKey": "auto.4ce8cd62cc16"
-      },
-      {
-        "key": "attachmentPanelPresentation",
-        "label": "Attachment task presentation",
-        "type": "custom",
-        "settingsVisible": false,
-        "schema": {
-          "type": "object",
-          "properties": {
-            "compact": {
-              "type": "boolean"
-            },
-            "sortField": {
-              "type": "string",
-              "enum": [
-                "due",
-                "priority",
-                "flagged",
-                "updated",
-                "created",
-                "name"
-              ]
-            },
-            "sortDir": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            },
-            "showCompleted": {
-              "type": "boolean"
-            },
-            "statusFilter": {
-              "type": "union",
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "all"
-                  ]
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "open",
-                      "completed",
-                      "inprogress",
-                      "waiting",
-                      "onhold",
-                      "delegated",
-                      "deferred",
-                      "canceled"
-                    ]
-                  }
-                }
-              ]
-            },
-            "groupNames": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "includeUngrouped": {
-              "type": "boolean"
-            }
-          },
-          "additionalProperties": false
-        },
-        "labelKey": "auto.3bf3805df678"
       },
       {
         "key": "panelChip",

@@ -102,16 +102,9 @@ interface PanelPresentation {
   compact: boolean
   sortField: SortField
   sortDir: SortDir
-  showCompleted: boolean
-  statusFilter: TodoStatusFilter
-  groupNames: string[]
-  includeUngrouped: boolean
 }
 
-const PANEL_PRESENTATION_KEYS = {
-  todo: 'panelPresentation',
-  attachment: 'attachmentPanelPresentation'
-} as const
+const PANEL_PRESENTATION_KEY = 'panelPresentation'
 const SORT_FIELDS: SortField[] = ['due', 'priority', 'flagged', 'updated', 'created', 'name']
 
 function normalizePanelPresentation(raw: unknown): PanelPresentation {
@@ -119,34 +112,25 @@ function normalizePanelPresentation(raw: unknown): PanelPresentation {
   return {
     compact: record.compact !== false,
     sortField: SORT_FIELDS.includes(record.sortField as SortField) ? record.sortField as SortField : 'due',
-    sortDir: record.sortDir === 'asc' ? 'asc' : 'desc',
-    showCompleted: record.showCompleted === true,
-    statusFilter: normalizeStatusFilter(record.statusFilter),
-    groupNames: Array.isArray(record.groupNames)
-      ? [...new Set(record.groupNames.filter((name): name is string => typeof name === 'string' && name.trim().length > 0).map((name) => name.trim()))]
-      : [],
-    includeUngrouped: record.includeUngrouped === true
+    sortDir: record.sortDir === 'asc' ? 'asc' : 'desc'
   }
 }
 
-/** Persist the independent display/filter controls of each narrow panel. */
-export function usePanelPresentation(
-  surface: keyof typeof PANEL_PRESENTATION_KEYS
-): [PanelPresentation, (patch: Partial<PanelPresentation>) => void] {
-  const key = PANEL_PRESENTATION_KEYS[surface]
+/** Persist the sidebar panel's display controls. */
+export function usePanelPresentation(): [PanelPresentation, (patch: Partial<PanelPresentation>) => void] {
   const read = React.useCallback(
-    (): PanelPresentation => normalizePanelPresentation(api.settings.get()[key]),
-    [key]
+    (): PanelPresentation => normalizePanelPresentation(api.settings.get()[PANEL_PRESENTATION_KEY]),
+    []
   )
   const [value, setLocal] = React.useState<PanelPresentation>(read)
   React.useEffect(() => api.settings.subscribe(() => setLocal(read())), [read])
   const patch = React.useCallback((next: Partial<PanelPresentation>): void => {
     setLocal((current) => {
       const merged = normalizePanelPresentation({ ...current, ...next })
-      void api.settings.set(key, merged)
+      void api.settings.set(PANEL_PRESENTATION_KEY, merged)
       return merged
     })
-  }, [key])
+  }, [])
   return [value, patch]
 }
 

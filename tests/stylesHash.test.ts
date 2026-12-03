@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it } from 'vitest'
 import { injectStyles } from '../src/styles'
 
-const EXPECTED_SHA256 = '4766380da4d2ca6fca50dae06955e6d7b2dce6967d155807548211b3f2e9bbbc'
-const EXPECTED_LENGTH = 110215
+const EXPECTED_SHA256 = '92431505241d7a063f6c9c0af9870983ab27bacde1862fbb6bbe1e9e2f22500d'
+const EXPECTED_LENGTH = 105403
 
 describe('plugin stylesheet', () => {
   afterEach(() => {

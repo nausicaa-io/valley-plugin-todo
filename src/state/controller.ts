@@ -144,8 +144,7 @@ export function useTodoListController(sortField: SortField, sortDir: SortDir, su
   }, [load])
 
   // Reconcile after any mutation without returning the mounted surfaces to their
-  // initial Loading state. This matters most in the attachment-linked panel,
-  // where completing its only row used to blank the entire panel before settling.
+  // initial Loading state: completing a list's only row must not blank the panel.
   React.useEffect(() => onTodoListChanged(() => load(false)), [load])
 
   // Re-derive the stable display order only when a sort control changes,

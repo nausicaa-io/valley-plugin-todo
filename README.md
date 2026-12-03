@@ -1,6 +1,6 @@
 # To-Do
 
-Structured task manager with smart lists, multi-group filters, statuses, swipe actions, attachment-linked panels, and timestamped activity.
+Structured task manager with smart lists, multi-group filters, statuses, swipe actions, and timestamped activity.
 
 This repository owns the plugin’s interface, behavior, dependencies, schemas, tests, translations, and compiled releases. It uses Valley manifest API 5 and the injected SDK 8.1.0.
 

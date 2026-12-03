@@ -31,7 +31,10 @@ describe('todo plugin registration', () => {
     const dispose = todoPlugin.register(mock.api)
 
     const keys = registerView.mock.calls.map((c) => c[0])
-    expect(keys).toEqual(expect.arrayContaining(['todo.panel', 'todo.file', 'todo.page']))
+    expect(keys).toEqual(expect.arrayContaining(['todo.panel', 'todo.page']))
+    // No right-sidebar view (3 Dec): tasks linked to a note or file show in To-Do's own surfaces only.
+    expect(keys).not.toContain('todo.file')
+    expect(config.uiSlots).not.toHaveProperty('right_sidebar')
     // No footer view: the focus timer was removed, so Todo claims no footer slot.
     expect(keys).not.toContain('todo.focus')
     expect(mock.commands.map((c) => c.id)).toContain('open-page')

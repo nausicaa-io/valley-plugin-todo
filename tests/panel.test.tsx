@@ -12,7 +12,6 @@ import { installTodoNotes, type TodoNotesMock } from './mockTodoNotes'
 import { TodoPanel } from '../src/ui/TodoPanel'
 import { groupMenuItems } from '../src/ui/TodoMenu'
 import { Page } from '../src/ui/Page'
-import { NoteTasksPanel } from '../src/ui/NoteTasksPanel'
 import { usePendingIds } from '../src/state/hooks'
 import { loadTodo } from '../src/data/reads'
 import { registerCalendarSource } from '../src/integrations/calendarSource'
@@ -100,8 +99,8 @@ describe('TodoPanel', () => {
 
   beforeEach(() => setup())
 
-  it('persists each narrow panel presentation independently across remounts', async () => {
-    const todo = renderHook(() => usePanelPresentation('todo'))
+  it('persists the sidebar panel presentation across remounts', async () => {
+    const todo = renderHook(() => usePanelPresentation())
     act(() => todo.result.current[1]({ compact: false, sortField: 'name', sortDir: 'asc' }))
     await waitFor(() => expect(store.mock.api.settings.get().panelPresentation).toMatchObject({
       compact: false,
@@ -110,24 +109,7 @@ describe('TodoPanel', () => {
     }))
     todo.unmount()
 
-    const restored = renderHook(() => usePanelPresentation('todo'))
-    expect(restored.result.current[0]).toMatchObject({ compact: false, sortField: 'name', sortDir: 'asc' })
-
-    const attachment = renderHook(() => usePanelPresentation('attachment'))
-    act(() => attachment.result.current[1]({
-      compact: false,
-      sortField: 'created',
-      sortDir: 'asc',
-      showCompleted: true,
-      statusFilter: ['waiting']
-    }))
-    await waitFor(() => expect(store.mock.api.settings.get().attachmentPanelPresentation).toMatchObject({
-      compact: false,
-      sortField: 'created',
-      sortDir: 'asc',
-      showCompleted: true,
-      statusFilter: ['waiting']
-    }))
+    const restored = renderHook(() => usePanelPresentation())
     expect(restored.result.current[0]).toMatchObject({ compact: false, sortField: 'name', sortDir: 'asc' })
   })
 
@@ -1098,12 +1080,12 @@ describe('TodoPanel', () => {
   })
 })
 
-describe('attachment-linked To-Do panel', () => {
-  it('opens the linked task editor in a modal', async () => {
+describe('To-Do panel rows', () => {
+  it('opens the task editor in a modal', async () => {
     store = installTodoNotes([
-      { id: 'linked', title: 'Inspect fern photo', completed: false, filePath: 'Images/Fern.png' } as DataRecord
-    ], {}, {}, { activePath: 'Images/Fern.png' })
-    render(<NoteTasksPanel />)
+      { id: 'linked', title: 'Inspect fern photo', completed: false } as DataRecord
+    ])
+    render(<TodoPanel />)
     fireEvent.doubleClick(await screen.findByText('Inspect fern photo'))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByLabelText('Todo title')).toHaveValue('Inspect fern photo')
@@ -1114,143 +1096,24 @@ describe('attachment-linked To-Do panel', () => {
 
   it('names month sections in the interface language', async () => {
     store = installTodoNotes([
-      { id: 'linked', title: 'Press fern vouchers', completed: false, dueDate: '2026-10-02', filePath: 'Images/Fern.png' } as DataRecord
-    ], {}, {}, { activePath: 'Images/Fern.png' })
+      { id: 'linked', title: 'Press fern vouchers', completed: false, dueDate: '2026-10-02' } as DataRecord
+    ])
     store.mock.api.ui.language = () => 'de'
-    const { container } = render(<NoteTasksPanel />)
+    const { container } = render(<TodoPanel />)
     expect(await screen.findByText('Press fern vouchers')).toBeInTheDocument()
     expect([...container.querySelectorAll('.todo-panel-date-head')].map((node) => node.textContent)).toEqual(['Oktober 2026'])
   })
 
-  it('matches every file type through filePath or attachments using exact normalized paths', async () => {
-    store = installTodoNotes([
-      { id: 'new', title: 'Newest linked', completed: false, dueDate: '2026-10-02', filePath: 'Images/Fern.png' } as DataRecord,
-      { id: 'old', title: 'Older linked', completed: false, dueDate: '2026-09-17', attachments: ['Images/Fern.png'] } as DataRecord,
-      { id: 'near', title: 'Wrong file', completed: false, dueDate: '2026-12-01', attachments: ['Images/Fern.png.bak'] } as DataRecord,
-      { id: 'done', title: 'Completed linked', completed: true, dueDate: '2026-11-01', filePath: 'Images/Fern.png' } as DataRecord
-    ], {}, {}, { activePath: 'Images/Fern.png' })
-
-    const { container } = render(<NoteTasksPanel />)
-    expect(await screen.findByText('Newest linked')).toBeInTheDocument()
-    expect(screen.getByText('Older linked')).toBeInTheDocument()
-    expect(screen.queryByText('Wrong file')).not.toBeInTheDocument()
-    expect(screen.queryByText('Completed linked')).not.toBeInTheDocument()
-    expect(screen.getByText('To-Do')).toBeInTheDocument()
-    expect(container.querySelector('.note-tasks-source')).toBeNull()
-    expect(screen.queryByText('Fern.png')).not.toBeInTheDocument()
-    expect([...container.querySelectorAll('.todo-panel-date-head')].map((node) => node.textContent)).toEqual([
-      'October 2026',
-      'September 2026'
-    ])
-    expect(container.querySelectorAll('.todo-date')).toHaveLength(2)
-  })
-
-  it('mirrors the left panel controls and keeps its group filter local', async () => {
-    store = installTodoNotes([
-      { id: 'fungi', title: 'Linked fungi', completed: false, group: 'Fungi', filePath: 'Images/Fern.png' } as DataRecord,
-      { id: 'wildlife', title: 'Linked wildlife', completed: false, group: 'Wildlife', filePath: 'Images/Fern.png' } as DataRecord
-    ], {
-      groups: [
-        { id: 'fungi', name: 'Fungi', color: 'palette:blue' },
-        { id: 'wildlife', name: 'Wildlife', color: 'palette:yellow' }
-      ]
-    }, {}, { activePath: 'Images/Fern.png' })
-
-    render(<NoteTasksPanel />)
-    expect(await screen.findByText('Linked fungi')).toBeInTheDocument()
-    expect(screen.getByText('Linked wildlife')).toBeInTheDocument()
-    const groupsButton = screen.getByRole('button', { name: 'Groups' })
-    expect(groupsButton.textContent).toBe('')
-    expect(groupsButton.querySelector('svg')).toBeInTheDocument()
-    expect(groupsButton).toHaveAttribute('title', 'Groups')
-    expect(screen.getByRole('button', { name: 'Status and completed' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Compact view' })).not.toHaveClass('active')
-    expect(screen.getByRole('button', { name: 'Sort todos by' }).querySelectorAll('svg')).toHaveLength(2)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Groups' }))
-    await waitFor(() => expect(store.mock.popovers).toHaveLength(1))
-    render(<>{store.mock.popovers[0].node}</>)
-    fireEvent.click(screen.getByRole('button', { name: /^Fungi/ }))
-
-    await waitFor(() => expect(screen.queryByText('Linked wildlife')).not.toBeInTheDocument())
-    expect(groupsButton.textContent).toBe('')
-    expect(groupsButton).toHaveClass('active')
-    expect(store.mock.api.settings.get().attachmentPanelPresentation).toMatchObject({
-      groupNames: ['Fungi'],
-      includeUngrouped: false
-    })
-    expect(store.mock.api.settings.get().panelChip).toBeUndefined()
-  })
-
-  it('reconciles attachment completion without remounting or returning to Loading', async () => {
-    store = installTodoNotes([{
-      id: 'linked',
-      title: 'Archive fern image',
-      completed: false,
-      filePath: 'Images/Fern.png',
-      attachments: ['Images/Detail.png']
-    } as DataRecord], {}, {}, { activePath: 'Images/Fern.png' })
-    const finishRefresh = holdReconciliation()
-
-    const { container } = render(<NoteTasksPanel />)
-    const checkbox = await screen.findByLabelText('Complete Archive fern image')
-    const shell = container.querySelector('.note-tasks-panel')
-    const header = screen.getByText('To-Do').closest('.panel-header')
-
-    fireEvent.click(checkbox)
-
-    await waitFor(() => expect(screen.queryByText('Archive fern image')).not.toBeInTheDocument())
-    expect(screen.queryByText('Loading todos')).not.toBeInTheDocument()
-    expect(container.querySelector('.note-tasks-panel')).toBe(shell)
-    expect(screen.getByText('To-Do').closest('.panel-header')).toBe(header)
-    expect(store.mock.api.getState().activePath).toBe('Images/Fern.png')
-
-    act(() => finishRefresh(store.records.map((record) => ({ ...record }))))
-    await waitFor(() => expect(store.records[0]).toMatchObject({ completed: true }))
-    expect(screen.queryByText('Loading todos')).not.toBeInTheDocument()
-    expect(container.querySelector('.note-tasks-panel')).toBe(shell)
-  })
-
-  it('keeps its status popover in step with repeated tick and untick', async () => {
-    store = installTodoNotes([
-      { id: 'open', title: 'Count lichen plots', completed: false, filePath: 'Images/Fern.png' } as DataRecord,
-      { id: 'waiting', title: 'Await moss samples', completed: false, status: 'waiting', filePath: 'Images/Fern.png' } as DataRecord,
-      { id: 'done', title: 'Label fern photo', completed: true, status: 'completed', filePath: 'Images/Fern.png' } as DataRecord
-    ], {}, {}, { activePath: 'Images/Fern.png' })
-    render(<NoteTasksPanel />)
-    expect(await screen.findByText('Await moss samples')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Status and completed' }))
-    await waitFor(() => expect(store.mock.popovers).toHaveLength(1))
-    const popover = within(render(<>{store.mock.popovers[0].node}</>).container)
-    const waiting = popover.getByRole('button', { name: /Waiting/ })
-
-    fireEvent.click(waiting)
-    await waitFor(() => expect(screen.queryByText('Await moss samples')).not.toBeInTheDocument())
-    expect(waiting).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.click(waiting)
-    expect(await screen.findByText('Await moss samples')).toBeInTheDocument()
-    expect(waiting).toHaveAttribute('aria-pressed', 'true')
-    expect(store.mock.api.settings.get().attachmentPanelPresentation).toMatchObject({ statusFilter: 'all' })
-
-    const showAll = popover.getByRole('button', { name: 'Show all' })
-    fireEvent.click(showAll)
-    expect(await screen.findByText('Label fern photo')).toBeInTheDocument()
-    expect(showAll).toHaveClass('active')
-    fireEvent.click(popover.getByRole('button', { name: 'Hide completed' }))
-    await waitFor(() => expect(screen.queryByText('Label fern photo')).not.toBeInTheDocument())
-    expect(showAll).not.toHaveClass('active')
-  })
-
   it('keeps a pending checkbox focusable and ignores a second toggle until its write settles', async () => {
     store = installTodoNotes([
-      { id: 'linked', title: 'Sort moss vouchers', completed: false, filePath: 'Images/Fern.png' } as DataRecord
-    ], { attachmentPanelPresentation: { showCompleted: true } }, {}, { activePath: 'Images/Fern.png' })
+      { id: 'linked', title: 'Sort moss vouchers', completed: false } as DataRecord
+    ], { pageShowCompleted: true })
     const original = store.mock.api.data.transaction
     let release!: () => void
     const gate = new Promise<void>((resolve) => { release = resolve })
     const transaction = vi.fn(async (...args: Parameters<typeof original>) => { await gate; return original(...args) })
     overrideTransaction(transaction as typeof original)
-    render(<NoteTasksPanel />)
+    render(<TodoPanel />)
     const checkbox = await screen.findByLabelText('Complete Sort moss vouchers')
     checkbox.focus()
 
@@ -1268,12 +1131,12 @@ describe('attachment-linked To-Do panel', () => {
     expect(store.records[0]).toMatchObject({ completed: true })
   })
 
-  it('restores an attachment-linked row after a rejected completion write', async () => {
+  it('restores a row after a rejected completion write', async () => {
     store = installTodoNotes([{
-      id: 'linked', title: 'Keep fern task', completed: false, filePath: 'Images/Fern.png'
-    } as DataRecord], {}, {}, { activePath: 'Images/Fern.png' })
+      id: 'linked', title: 'Keep fern task', completed: false
+    } as DataRecord])
     overrideTransaction(vi.fn().mockRejectedValue(new Error('write failed')))
-    render(<NoteTasksPanel />)
+    render(<TodoPanel />)
 
     fireEvent.click(await screen.findByLabelText('Complete Keep fern task'))
 
