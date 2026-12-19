@@ -1,10 +1,129 @@
-# To-Do
+<p align="center">
+  <img src="gallery/icon.svg" width="80" height="80" alt="">
+</p>
+
+<h1 align="center">To-Do</h1>
+
+<p align="center">
+  Plan your tasks beside your notes: smart lists, nested groups, statuses and reminders in one table, with dated tasks in Calendar and live task lists in your notes.
+</p>
+
+<p align="center">
+  <a href="https://github.com/nausicaa-io"><img src="https://img.shields.io/badge/Valley-plugin-4163e4" alt="Valley plugin"></a>
+  <a href="manifest.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnausicaa-io%2Fvalley-plugin-todo%2Fmain%2Fmanifest.json&query=%24.version&label=version&color=4163e4" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/nausicaa-io/valley-plugin-todo?color=4163e4" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/nausicaa-io"><img src="https://github.com/nausicaa-io.png?size=56" width="28" height="28" alt="" align="center"></a>&nbsp;
+  A plugin for <a href="https://github.com/valley-app">Valley</a> by <a href="https://github.com/nausicaa-io">nausicaa</a>
+</p>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gallery/dark/tasks.png">
+  <img src="gallery/light/tasks.png" alt="All tasks sorted into overdue, today, upcoming and someday, with one task open in the sidebar">
+</picture>
+
+## Everything due, in one table
+
+The To-Do page sorts your tasks into **Overdue**, **Today**, **Upcoming** and **Someday**, each row with its date, priority, group and notes. The sidebar keeps the smart lists **Scheduled**, **Today**, **This Week**, **Flagged**, **All** and **Completed** in view with their counts. Select a row and the **Task** tab of the right sidebar shows its status, tags and linked notes.
+
+Add a task with **New todo** and type the date and priority with it: `@today`, `@tomorrow` or `@2026-12-31`, and `!`, `!!` or `!!!` for low, medium or high priority. Search with **Search todos… (#tag)** by text or tag.
+
+## Groups and statuses
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gallery/dark/groups.png">
+  <img src="gallery/light/groups.png" alt="Tasks filtered to one group, with nested groups and their totals">
+</picture>
+
+Sort tasks into groups and subgroups, each with its colour. A click on a group in the sidebar shows only its tasks, and the **Groups** tab totals every group. Besides **To do** and **Completed**, a task can be **In Progress**, **Waiting**, **On Hold**, **Delegated**, **Deferred** or **Canceled**; rename these, add your own with an icon, or switch them off.
+
+## Planned in Calendar
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gallery/dark/calendar.png">
+  <img src="gallery/light/calendar.png" alt="Dated tasks in the calendar week next to the To-Do sidebar">
+</picture>
+
+Dated tasks appear in Calendar next to your events: tasks with a time in the week grid, the others in the all-day row. Drag a task in Calendar to move it, and tick it there to complete it. A task with a time reminds you 10 minutes before it starts, with **Mark complete** and **Snooze**, also when every window is closed.
+
+## Task lists in your notes
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gallery/dark/codeblock.png">
+  <img src="gallery/light/codeblock.png" alt="A weekly review note with two live task lists from todo code blocks">
+</picture>
+
+A `todo` code block lists tasks by tag, status or due date inside any note. Ticking a checkbox there completes the real task, and the block's header opens the To-Do page.
+
+## How it fits
+
+- **Your data stays in your realm.** Tasks, tags, links, attachments and their history are saved in `.valley/plugins/data/todo/data.sqlite`, settings in `.valley/plugins/data/todo/config.json`.
+- **Shared or private groups.** Use the realm's shared groups, which Calendar, Contacts and Workspace use too, To-Do-only groups, or both.
+- **Items from other plugins.** Plugins that list dated items in To-Do, such as Cortex, show them beside your tasks with their own icon; choose which under Settings → To-Do → **Plugins**.
+- **Workflow and the terminal.** The Workflow plugin can create, update and complete tasks and react when one is created, edited or completed. `valley todo` does the same from a terminal ([CLI.md](CLI.md)).
+- **Network.** The only network use is map tiles from `tile.openstreetmap.org` for a task's place in the **Task** tab.
+
+## Settings
+
+Settings → To-Do, with the pages **Lists and statuses**, **Groups** and **Plugins**:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Date breakdown** | Organizes the narrow To-Do panels by month, calendar week or day. | **Monthly** |
+| **Default reminder** | **Off**, or **Custom** with **Time before (hh:mm)**; used for tasks with a time unless a task sets its own. | **Custom**, `00:10` |
+| **Smart lists** | Reorder, colour or switch off each smart list. | All six shown |
+| **Statuses** | Rename, recolour, reorder, add or switch off statuses; **To do** and **Completed** always stay. | Eight built-in statuses |
+| **Shared groups** | Groups that Calendar, Contacts and Workspace use too. | On |
+| **To-Do-only groups** | Groups that exist only in To-Do. | On |
+| **Plugins** | Which plugins' items appear in To-Do. | All shown |
+
+## Commands
+
+**Open To-Do page** runs from the command palette. The other commands run from the Valley CLI as `valley todo <command>` ([CLI.md](CLI.md)). None has a default shortcut.
+
+| Command | What it does |
+| --- | --- |
+| **Open To-Do page** | Opens the To-Do page. |
+| **To-Do: Add a task** | Adds a task with a title and optional priority, date, note and tags. |
+| **To-Do: List tasks**, **To-Do: Search tasks** | Lists tasks by date, status or priority, or searches titles, notes and `#tags`. |
+| **To-Do: Complete a task**, **To-Do: Reopen a task**, **To-Do: Set task status** | Changes a task's status. |
+| **To-Do: Edit a task**, **To-Do: Delete a task** | Changes a task's fields or deletes it. |
+| **To-Do: List groups** | Lists the groups. |
+
+## To-Do in a note
+
+````markdown
+```todo
+tag: #harbor
+status: open
+due: week
+limit: 8
+```
+````
+
+A `todo` block takes `tag`, `status` (`open`, the default, `completed` or `all`), `due` (`today`, `week` or `overdue`) and `limit` (10 by default); Settings → Markdown → Code blocks lists ready examples.
+
+## Troubleshooting
+
+- **The map in the Task tab stays empty.** Map tiles load from `tile.openstreetmap.org` and need a network connection; the address link still opens the place.
+
+---
+
+## About this repository
 
 Structured task manager with smart lists, multi-group filters, statuses, swipe actions, and timestamped activity.
 
-This repository owns the plugin’s interface, behavior, dependencies, schemas, tests, translations, and compiled releases. It uses Valley manifest API 5 and the injected SDK 8.1.0.
+This repository owns the plugin’s interface, behavior, dependencies, schemas, tests, translations, and compiled releases. It uses Valley manifest API 5 and the injected SDK 8.7 (vendored `@valley/plugin-sdk` 8.7.1, `@valley/plugin-tools` 6.1.0).
 
 This is an external plugin and is not bundled with Valley. An installed copy lives in the realm's `.valley/plugins/packages/github/todo/` (installed from GitHub) or `.valley/plugins/packages/local/todo/` (installed from a local package). Core and external installations run with the same sandbox, permissions, and SDK/IPC contract. Ordinary realm documents and saved plugin data (`.valley/plugins/data/todo/`) keep their existing locations.
+
+## Installation
+
+To-Do is an external plugin published from this repository. Once it is listed in the Valley Community marketplace, open Settings → **Plugins** → **Community**, find To-Do with **Search community**, open it and choose **Install**. Removing it with **Remove installation** keeps its saved data.
 
 ## Package
 
@@ -48,11 +167,11 @@ A task's schedule has a start and an end. The start is its date (`dueDate`) with
 
 The left sidebar's Groups section folds as a whole from the chevron beside its expand all / collapse all button (`groupsSectionCollapsed`).
 
-Settings has two pages under To-Do: Lists and statuses (the smart lists, then the statuses) and Groups. Groups starts with two switches, Shared groups (`useSharedGroups`) and To-Do-only groups (`useLocalGroups`), both on by default. The shared editor edits the realm registry used by Calendar and other plugins; the To-Do-only editor edits the `localGroups` setting. Each editor shows only while its switch is on. A switched-off kind is not offered or listed anywhere in To-Do, while tasks keep their saved group, its name and its colour, and shared-group usage is still reported to the host. Single-click anywhere on a dated task opens Calendar; double-click opens the task editor. Undated tasks open the editor. Status controls and links retain their own actions.
+Settings → To-Do holds the Display and Reminders sections and has three pages: Lists and statuses (the smart lists, then the statuses), Groups and Plugins. Groups starts with two switches, Shared groups (`useSharedGroups`) and To-Do-only groups (`useLocalGroups`), both on by default. The shared editor edits the realm registry used by Calendar and other plugins; the To-Do-only editor edits the `localGroups` setting. Each editor shows only while its switch is on. A switched-off kind is not offered or listed anywhere in To-Do, while tasks keep their saved group, its name and its colour, and shared-group usage is still reported to the host. Single-click anywhere on a dated task opens Calendar; double-click opens the task editor. Undated tasks open the editor. Status controls and links retain their own actions.
 
 In the main table the first click selects a row, and ↑ and ↓ move the selection; a click on a cell of the selected row edits it. The right sidebar's Task tab (`todo.task`) shows the selected task read-only: title, date, note, status, priority, flag and group, the address (the link that opens the place), a map, tags, links and attachments. The map is drawn from OpenStreetMap tiles that the backend reads through `api.network` (`map.tile`); `config.json` declares `tile.openstreetmap.org` as the package's only network host. A new table row with a title is saved when it is left, without Enter; a row without a title is dropped. The Group column names a subgroup behind its main group ("Valley · Plugins").
 
-Tasks are independent. Add To-Do opens a compact inline editor in the left sidebar, including when the main page is active. Enter saves the task and keeps the editor ready for another; notes, tags, date, time, location, and flag are optional. Creation never opens the detail modal.
+Tasks are independent. New todo (the + button) opens a compact inline editor in the left sidebar, including when the main page is active. Enter saves the task and keeps the editor ready for another; notes, tags, date, time, location, and flag are optional. Creation never opens the detail modal.
 
 ## Items from other plugins
 
@@ -71,3 +190,7 @@ Task list already emits one execution item per task. No collection selector is d
 ## When the backend runs
 
 The To-Do backend starts on first use and stops after ten idle minutes. Reminders are scheduled with the host, which wakes the backend for its own notification occurrences, actions and rings, for changes of the `todo.tasks` dataset and its settings, system resume, and at local midnight (a host wake time) for the next day's pass.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,27 @@
+{
+  "realm": "preview",
+  "viewport": { "width": 1600, "height": 1000, "deviceScaleFactor": 1 },
+  "themes": ["dark", "light"],
+  "shots": [
+    {
+      "name": "tasks",
+      "alt": "All tasks sorted into overdue, today, upcoming and someday, with one task open in the sidebar",
+      "steps": ["key:Escape", "open:todo", "side:todo", "close:left", "click:todo|.todo-smart-chip|All|left_sidebar", "click:todo|.todo-table-title-text|Send usability findings to Harbor", "eval:(()=>{if(!document.querySelector('.props-seg-btn'))document.querySelector('button[aria-label=\"Toggle right sidebar\"]').click();return true})()", "wait:1200", "hclick:.props-seg-btn[aria-label=Task]", "wait:3000", "blur:todo"]
+    },
+    {
+      "name": "groups",
+      "alt": "Tasks filtered to one group, with nested groups and their totals",
+      "steps": ["key:Escape", "open:todo", "side:todo", "close:left", "click:todo|.todo-tree-row|Work|left_sidebar", "eval:(()=>{if(!document.querySelector('.props-seg-btn'))document.querySelector('button[aria-label=\"Toggle right sidebar\"]').click();return true})()", "wait:1200", "hclick:.props-seg-btn[aria-label=Groups]", "wait:2500", "blur:todo"]
+    },
+    {
+      "name": "calendar",
+      "alt": "Dated tasks in the calendar week next to the To-Do sidebar",
+      "steps": ["key:Escape", "open:calendar", "side:todo", "close:left", "click:calendar|[role=tab]|Week", "click:calendar|button|Today", "click:todo|.todo-smart-chip|Today|left_sidebar", "wait:3000", "blur:calendar"]
+    },
+    {
+      "name": "codeblock",
+      "alt": "A weekly review note with two live task lists from todo code blocks",
+      "steps": ["key:Escape", "cmd:file:open|{\"path\":\"Weekly review.md\"}", "close:", "wait:5000", "eval:document.activeElement?.blur?.(),true"]
+    }
+  ]
+}
