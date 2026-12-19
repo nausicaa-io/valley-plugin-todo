@@ -365,7 +365,7 @@ export const pageCss = `/* ── To-Do page (main_workspace — Things-style se
   border: none;
   border-radius: 50%;
   background: var(--accent-color);
-  color: #fff;
+  color: var(--accent-button-text, #fff);
   font-size:1.375rem;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);

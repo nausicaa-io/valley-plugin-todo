@@ -2,7 +2,7 @@
   "apiVersion": 5,
   "id": "todo",
   "name": "To-Do",
-  "version": "3.8.0",
+  "version": "3.8.1",
   "description": "Structured task manager with smart lists, multi-group filters, statuses, swipe actions, and timestamped activity.",
   "author": [
     "nausicaa"
