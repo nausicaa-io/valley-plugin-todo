@@ -1,5 +1,7 @@
 # To-Do
 
+## Tasks that live beside your notes
+
 Plan your tasks beside your notes: smart lists, nested groups, statuses and reminders in one table, with dated tasks in Calendar and live task lists in your notes.
 
 ![All tasks sorted into overdue, today, upcoming and someday, with one task open in the sidebar](gallery/dark/tasks.png)
